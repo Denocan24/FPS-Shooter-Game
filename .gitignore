@@ -112,3 +112,11 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# ============================================================
+# Project-specific ignores
+# ============================================================
+
+# TextMesh Pro - Examples & Extras (unnecessary demo files, ~138K lines)
+/[Aa]ssets/TextMesh Pro/Examples*
+
