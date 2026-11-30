@@ -42,7 +42,7 @@ public class FPSPlayerController : MonoBehaviour
     [SerializeField] private float standingHeight = 2f;
 
     [Tooltip("Çömelme karakter yüksekliği")]
-    [SerializeField] private float crouchHeight = 1.2f;
+    [SerializeField] private float crouchHeight = 0.9f;
 
     [Tooltip("Çömelme geçiş hızı")]
     [SerializeField] private float crouchSmoothSpeed = 10f;
@@ -145,18 +145,11 @@ public class FPSPlayerController : MonoBehaviour
     /// <summary>
     /// Çömelme işlemi.
     /// </summary>
-    private void HandleCrouch()
+        private void HandleCrouch()
     {
-        if (Input.GetKeyDown(crouchKey) && IsGrounded)
-        {
-            IsCrouching = !IsCrouching;
-        }
-
-        // Koşarken çömelmeyi iptal et
-        if (IsSprinting)
-        {
-            IsCrouching = false;
-        }
+        // Tuşa basılı tutulduğu sürece eğil, bırakıldığında direkt ayağa kalk
+        bool wantsToCrouch = Input.GetKey(crouchKey) && IsGrounded && !IsSprinting;
+        IsCrouching = wantsToCrouch;
 
         _targetHeight = IsCrouching ? crouchHeight : standingHeight;
         float currentHeight = _controller.height;

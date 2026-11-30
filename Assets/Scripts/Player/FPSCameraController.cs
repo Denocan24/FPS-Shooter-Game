@@ -36,6 +36,11 @@ public class FPSCameraController : MonoBehaviour
     [Tooltip("Koşma yatay sallanım genliği")]
     [SerializeField] private float sprintBobAmplitudeX = 0.035f;
 
+        [Header("=== Çömelme Kamera Ayarları ===")]
+    [Tooltip("Çömelirken kameranın fazladan aşağı inme miktarı")]
+    [SerializeField] private float crouchCameraYOffset = 0.55f;
+    [SerializeField] private float crouchCameraSmoothSpeed = 12f;
+
     [Header("=== Head Bob - Çömelme ===")]
     [Tooltip("Çömelme sallanım frekansı (Hz)")]
     [SerializeField] private float crouchBobFrequency = 5f;
@@ -90,6 +95,7 @@ public class FPSCameraController : MonoBehaviour
     private float _currentBobOffsetY;
     private float _currentBobOffsetX;
     private float _currentTiltAngle;
+    private float _currentCrouchYOffset;
 
     // Landing Shake
     private float _landingShakeTimer;
@@ -307,7 +313,12 @@ public class FPSCameraController : MonoBehaviour
             landingOffset = new Vector3(0f, shakeY, 0f);
         }
 
-        transform.localPosition = _originalLocalPosition + bobOffset + landingOffset;
+                // Çömelme kamera dikey ofseti
+        float targetCrouchY = (playerController != null && playerController.IsCrouching) ? -crouchCameraYOffset : 0f;
+        _currentCrouchYOffset = Mathf.Lerp(_currentCrouchYOffset, targetCrouchY, Time.deltaTime * crouchCameraSmoothSpeed);
+        Vector3 crouchOffset = new Vector3(0f, _currentCrouchYOffset, 0f);
+
+        transform.localPosition = _originalLocalPosition + bobOffset + landingOffset + crouchOffset;
 
         // --- Rotasyon ---
         float totalRoll = _currentTiltAngle;

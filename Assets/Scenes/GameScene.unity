@@ -1499,7 +1499,7 @@ MonoBehaviour:
   airControlMultiplier: 0.4
   crouchKey: 306
   standingHeight: 2
-  crouchHeight: 1.2
+  crouchHeight: 0.9
   crouchSmoothSpeed: 10
 --- !u!114 &180474957
 MonoBehaviour:
