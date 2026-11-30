@@ -30,6 +30,22 @@ public class FPSPlayerController : MonoBehaviour
     [Tooltip("Yerde iken uygulanan sabit aşağı kuvvet")]
     [SerializeField] private float groundedDownForce = -2f;
 
+        [Header("=== Düşme Hasarı Ayarları ===")]
+    [Tooltip("Düşme hasarı aktif mi?")]
+    [SerializeField] private bool enableFallDamage = true;
+
+    [Tooltip("Hasar almaya başlamak için gereken minimum güvenli düşüş mesafesi (metre)")]
+    [SerializeField] private float minFallDistance = 4.0f;
+
+    [Tooltip("Öldürücü veya kritik hasar verecek maksimum düşüş mesafesi (metre)")]
+    [SerializeField] private float fatalFallDistance = 15.0f;
+
+    [Tooltip("Güvenli mesafeden sonra metre başına uygulanacak hasar miktarı")]
+    [SerializeField] private float damagePerMeter = 12.0f;
+
+    [Tooltip("Can sistemi referansı (boş bırakılırsa otomatik bulunur)")]
+    [SerializeField] private FPSHealthSystem healthSystem;
+
     [Header("=== Havada Kontrol ===")]
     [Tooltip("Havadayken hareket kontrol çarpanı (0-1)")]
     [SerializeField, Range(0f, 1f)] private float airControlMultiplier = 0.4f;
@@ -90,6 +106,7 @@ public class FPSPlayerController : MonoBehaviour
     private void Awake()
     {
         _controller = GetComponent<CharacterController>();
+        if (healthSystem == null) healthSystem = GetComponent<FPSHealthSystem>();
         _targetHeight = standingHeight;
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -123,6 +140,14 @@ public class FPSPlayerController : MonoBehaviour
         else if (!IsGrounded && _wasGrounded)
         {
             _fallStartY = transform.position.y;
+        }
+        else if (!IsGrounded)
+        {
+            // Eğer yukarı zıplanmışsa tepe noktasını güncelle
+            if (transform.position.y > _fallStartY)
+            {
+                _fallStartY = transform.position.y;
+            }
         }
     }
 
@@ -268,9 +293,27 @@ public class FPSPlayerController : MonoBehaviour
     /// </summary>
     private void OnLanded()
     {
-        // Düşüş mesafesi hesapla (kamera sarsıntısı için kullanılabilir)
+        // Düşüş mesafesini hesapla (tepe noktasından iniş noktasına olan dikey fark)
         float fallDistance = _fallStartY - transform.position.y;
-        // İleride landing impact efekti eklenebilir
+
+        if (enableFallDamage && fallDistance > minFallDistance)
+        {
+            if (healthSystem != null)
+            {
+                // Hasar hesabı: Minimum mesafeyi aşan kısım üzerinden hasar
+                float excessFall = fallDistance - minFallDistance;
+                float calculatedDamage = excessFall * damagePerMeter;
+
+                // Eğer fatal mesafeye ulaştıysa direkt ölümcül (veya 100) hasar ver
+                if (fallDistance >= fatalFallDistance)
+                {
+                    calculatedDamage = Mathf.Max(calculatedDamage, healthSystem.MaxHealth);
+                }
+
+                healthSystem.TakeDamage(calculatedDamage);
+                Debug.Log($"<color=red>[Fall Damage]</color> {fallDistance:F1}m yükseklikten düşüldü! {calculatedDamage:F1} hasar alındı.");
+            }
+        }
     }
 
     // ---- Hata Ayıklama ----
