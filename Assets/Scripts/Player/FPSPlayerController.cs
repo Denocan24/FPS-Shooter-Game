@@ -161,9 +161,11 @@ public class FPSPlayerController : MonoBehaviour
         _targetHeight = IsCrouching ? crouchHeight : standingHeight;
         float currentHeight = _controller.height;
         float newHeight = Mathf.Lerp(currentHeight, _targetHeight, Time.deltaTime * crouchSmoothSpeed);
+        float heightDiff = newHeight - currentHeight;
+        transform.position += new Vector3(0, heightDiff * 0.5f, 0);
 
         // Yükseklik değişimi kadar merkezi ayarla
-        float heightDifference = newHeight - currentHeight;
+        // heightDifference
         _controller.height = newHeight;
         _controller.center = new Vector3(0f, newHeight / 2f, 0f);
     }

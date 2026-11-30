@@ -70,7 +70,7 @@ public class FPSWeaponSystem : MonoBehaviour
     private void HandleInput()
     {
         // Ateş girdisi
-        bool shootInput = isAutomatic ? Input.GetButton("Fire1") : Input.GetButtonDown("Fire1");
+        bool shootInput = isAutomatic ? Input.GetMouseButton(0) : Input.GetMouseButtonDown(0);
 
         if (shootInput)
         {
@@ -78,7 +78,7 @@ public class FPSWeaponSystem : MonoBehaviour
             {
                 Shoot();
             }
-            else if (!IsReloading && CurrentAmmo <= 0 && Input.GetButtonDown("Fire1"))
+            else if (!IsReloading && CurrentAmmo <= 0 && Input.GetMouseButtonDown(0))
             {
                 OnDryFire?.Invoke();
                 // Otomatik reload denemesi yapılabilir
