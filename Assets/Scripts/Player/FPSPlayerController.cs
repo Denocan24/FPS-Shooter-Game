@@ -107,6 +107,7 @@ public class FPSPlayerController : MonoBehaviour
     {
         _controller = GetComponent<CharacterController>();
         if (healthSystem == null) healthSystem = GetComponent<FPSHealthSystem>();
+        if (GetComponent<FPSPlayerAudio>() == null) gameObject.AddComponent<FPSPlayerAudio>();
         _targetHeight = standingHeight;
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;

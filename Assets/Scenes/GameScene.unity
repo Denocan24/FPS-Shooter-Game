@@ -1876,6 +1876,7 @@ GameObject:
   - component: {fileID: 180474956}
   - component: {fileID: 180474958}
   - component: {fileID: 180474957}
+  - component: {fileID: 180474959}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1985,6 +1986,45 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FPSHealthSystem
   maxHealth: 100
+--- !u!114 &180474959
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180474952}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b2d44ab41a8a184892511deb97318c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FPSPlayerAudio
+  playerController: {fileID: 0}
+  healthSystem: {fileID: 0}
+  weaponSystem: {fileID: 0}
+  footstepSource: {fileID: 0}
+  weaponSource: {fileID: 0}
+  playerBodySource: {fileID: 0}
+  footstepClips:
+  - {fileID: 8300000, guid: 70eb2b7eae8ddff4dacf0ad11128c9a7, type: 3}
+  - {fileID: 8300000, guid: 128e64df8a0863a4a84c844e1b7ecdc2, type: 3}
+  - {fileID: 8300000, guid: f3df3b4dbe433074b9c92a4f133430d9, type: 3}
+  - {fileID: 8300000, guid: ab9faf1f903b5eb499ac4770877c83a6, type: 3}
+  walkStepInterval: 0.5
+  sprintStepInterval: 0.32
+  crouchStepInterval: 0.7
+  footstepVolume: 0.65
+  crouchDownClip: {fileID: 8300000, guid: 21956bdc5958eb9409645b7862d14021, type: 3}
+  crouchUpClip: {fileID: 8300000, guid: ecf996ba10e34e54e896be25536ceacf, type: 3}
+  crouchVolume: 0.5
+  landSoftClip: {fileID: 8300000, guid: 6ecdb5b5e48765242b73fdbee970bbe0, type: 3}
+  landHardClip: {fileID: 8300000, guid: 714ed71e3b0a2964ab2270f0e8f607cb, type: 3}
+  landVolume: 0.8
+  hurtClip: {fileID: 8300000, guid: 28ac3b834d2e9414087b48724e52d659, type: 3}
+  hurtVolume: 0.9
+  gunshotClip: {fileID: 8300000, guid: b23c6f9437de0bb458031bd27f05bdd1, type: 3}
+  reloadClip: {fileID: 8300000, guid: 079a0d001c57f004d88de7122806bf67, type: 3}
+  gunshotVolume: 0.95
+  reloadVolume: 0.85
 --- !u!114 &189033533
 MonoBehaviour:
   m_ObjectHideFlags: 0
