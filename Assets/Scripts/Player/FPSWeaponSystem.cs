@@ -28,6 +28,16 @@ public class FPSWeaponSystem : MonoBehaviour
     [Tooltip("Atış başına crosshair genişleme miktarı")]
     [SerializeField] private float crosshairSpreadAmount = 25f;
 
+    [Header("=== Atış & İsabet (Raycast) Ayarları ===")]
+    [Tooltip("Mermi menzili (metre)")]
+    [SerializeField] private float weaponRange = 150f;
+
+    [Tooltip("Atış ışınının çıkacağı kamera (boşsa Main Camera otomatik bulunur)")]
+    [SerializeField] private Camera shootCamera;
+
+    [Tooltip("Merminin çarpacağı katmanlar")]
+    [SerializeField] private LayerMask hitLayerMask = ~0;
+
     // ---- Public Durum Bilgileri ----
     public int CurrentAmmo { get; private set; }
     public int ReserveAmmo { get; private set; }
@@ -51,9 +61,23 @@ public class FPSWeaponSystem : MonoBehaviour
     /// <summary>Mermi bittiğinde tıklandığında (kuru tetik)</summary>
     public event Action OnDryFire;
 
+    /// <summary>Mermi ilk nesneye temas ettiğinde tetiklenir</summary>
+    public event Action<RaycastHit> OnBulletHit;
+
     // ---- Dahili Değişkenler ----
     private float _nextFireTime;
     private Coroutine _reloadCoroutine;
+
+    private void Awake()
+    {
+        if (shootCamera == null) shootCamera = Camera.main;
+        if (shootCamera == null) shootCamera = GetComponentInChildren<Camera>();
+
+        if (GetComponent<FPSBulletImpact>() == null && FindAnyObjectByType<FPSBulletImpact>() == null)
+        {
+            gameObject.AddComponent<FPSBulletImpact>();
+        }
+    }
 
     private void Start()
     {
@@ -64,6 +88,7 @@ public class FPSWeaponSystem : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale <= 0f) return;
         HandleInput();
     }
 
@@ -104,7 +129,42 @@ public class FPSWeaponSystem : MonoBehaviour
         OnShoot?.Invoke(CurrentAmmo, ReserveAmmo, crosshairSpreadAmount);
         OnAmmoChanged?.Invoke(CurrentAmmo, ReserveAmmo);
 
-        // Raycast / Mermi fırlatma veya namlu alevi efekti buraya entegre edilebilir
+        PerformHitScan();
+    }
+
+    private void PerformHitScan()
+    {
+        if (shootCamera == null) shootCamera = Camera.main;
+        if (shootCamera == null) return;
+
+        Ray ray = shootCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        RaycastHit[] hits = Physics.RaycastAll(ray, weaponRange, hitLayerMask, QueryTriggerInteraction.Ignore);
+
+        if (hits.Length == 0) return;
+
+        bool found = false;
+        RaycastHit closestHit = default;
+        float closestDistance = float.MaxValue;
+
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Transform hitTransform = hits[i].collider.transform;
+            // Oyuncunun kendi collider'larını (CharacterController, Model CapsuleCollider vb.) yoksay
+            if (hitTransform == transform || hitTransform.IsChildOf(transform))
+                continue;
+
+            if (hits[i].distance < closestDistance)
+            {
+                closestDistance = hits[i].distance;
+                closestHit = hits[i];
+                found = true;
+            }
+        }
+
+        if (found)
+        {
+            OnBulletHit?.Invoke(closestHit);
+        }
     }
 
     public void StartReload()

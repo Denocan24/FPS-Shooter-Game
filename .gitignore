@@ -120,3 +120,6 @@ InitTestScene*.unity*
 # TextMesh Pro - Examples & Extras (unnecessary demo files, ~138K lines)
 /[Aa]ssets/TextMesh Pro/Examples*
 
+# Unity Windows Build output folder
+/[Gg]ame/
+
