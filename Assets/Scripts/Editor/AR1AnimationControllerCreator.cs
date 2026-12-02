@@ -17,6 +17,7 @@ public static class AR1AnimationControllerCreator
         controller.AddParameter("IsRunning", AnimatorControllerParameterType.Bool);
         controller.AddParameter("IsCrouching", AnimatorControllerParameterType.Bool);
         controller.AddParameter("IsAirborne", AnimatorControllerParameterType.Bool);
+        controller.AddParameter("IsAiming", AnimatorControllerParameterType.Bool);
         controller.AddParameter("Fire", AnimatorControllerParameterType.Trigger);
         controller.AddParameter("Reload", AnimatorControllerParameterType.Trigger);
         controller.AddParameter("ReloadEmpty", AnimatorControllerParameterType.Trigger);
@@ -28,12 +29,16 @@ public static class AR1AnimationControllerCreator
         AnimationClip fireClip = AssetDatabase.LoadAssetAtPath<AnimationClip>(animFolder + "ar1(automatic rifle)_hands_Fire_ar1(automatic rifle).anim");
         AnimationClip reloadClip = AssetDatabase.LoadAssetAtPath<AnimationClip>(animFolder + "ar1(automatic rifle)_hands_Reload_ar1(automatic rifle).anim");
         AnimationClip reloadEmptyClip = AssetDatabase.LoadAssetAtPath<AnimationClip>(animFolder + "ar1(automatic rifle)_hands_ReloadNoAmmo_ar1(automatic rifle).anim");
+        AnimationClip aimIdleClip = AssetDatabase.LoadAssetAtPath<AnimationClip>(animFolder + "ar1(automatic rifle)_hands_AimIdle_ar1(automatic rifle).anim");
 
         AnimatorStateMachine rootStateMachine = controller.layers[0].stateMachine;
 
         // States
         AnimatorState idleState = rootStateMachine.AddState("Idle");
         idleState.motion = idleClip;
+
+        AnimatorState aimIdleState = rootStateMachine.AddState("AimIdle");
+        aimIdleState.motion = aimIdleClip;
 
         AnimatorState runState = rootStateMachine.AddState("Run");
         runState.motion = runClip;
@@ -60,6 +65,17 @@ public static class AR1AnimationControllerCreator
         fromRun.AddCondition(AnimatorConditionMode.IfNot, 0, "IsRunning");
         fromRun.hasExitTime = false;
         fromRun.duration = 0.2f;
+
+        // Transitions: Idle <-> AimIdle
+        AnimatorStateTransition toAim = idleState.AddTransition(aimIdleState);
+        toAim.AddCondition(AnimatorConditionMode.If, 0, "IsAiming");
+        toAim.hasExitTime = false;
+        toAim.duration = 0.12f;
+
+        AnimatorStateTransition fromAim = aimIdleState.AddTransition(idleState);
+        fromAim.AddCondition(AnimatorConditionMode.IfNot, 0, "IsAiming");
+        fromAim.hasExitTime = false;
+        fromAim.duration = 0.12f;
 
         // AnyState -> Fire
         AnimatorStateTransition anyToFire = rootStateMachine.AddAnyStateTransition(fireState);

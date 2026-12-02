@@ -53,6 +53,15 @@ public class AR1WeaponAnimator : MonoBehaviour
 
     [SerializeField] private float stateTransitionSpeed = 9f;
 
+    [Header("=== Zoom / Nişan (ADS) Ayarları ===")]
+    [Tooltip("Sağ tık basılı tutulduğunda silahın ekstra konum ofseti")]
+    [SerializeField] private Vector3 zoomPositionOffset = new Vector3(0f, 0.01f, -0.04f);
+    [SerializeField] private Vector3 zoomRotationOffset = Vector3.zero;
+    [SerializeField] private float zoomTransitionSpeed = 12f;
+    [SerializeField, Range(0f, 1f)] private float zoomSwayMultiplier = 0.35f;
+    [SerializeField, Range(0f, 1f)] private float zoomBobMultiplier = 0.35f;
+    [SerializeField, Range(0.1f, 1f)] private float zoomRecoilMultiplier = 0.6f;
+
     // Dahili Durum Değişkenleri
     private Vector3 _currentRecoilPos;
     private Vector3 _targetRecoilPos;
@@ -68,6 +77,10 @@ public class AR1WeaponAnimator : MonoBehaviour
     private Vector3 _statePosOffset;
     private Vector3 _stateRotOffset;
 
+    private Vector3 _zoomPosOffset;
+    private Vector3 _zoomRotOffset;
+    private bool _hasIsAimingParam;
+
     // Animator Hashleri
     private static readonly int FireHash = Animator.StringToHash("Fire");
     private static readonly int ReloadHash = Animator.StringToHash("Reload");
@@ -76,12 +89,27 @@ public class AR1WeaponAnimator : MonoBehaviour
     private static readonly int IsRunningHash = Animator.StringToHash("IsRunning");
     private static readonly int IsCrouchingHash = Animator.StringToHash("IsCrouching");
     private static readonly int IsAirborneHash = Animator.StringToHash("IsAirborne");
+    private static readonly int IsAimingHash = Animator.StringToHash("IsAiming");
+
+    private bool IsZooming => weaponSystem != null && weaponSystem.IsZooming;
 
     private void Awake()
     {
         if (animator == null) animator = GetComponentInChildren<Animator>();
         if (playerController == null) playerController = FindFirstObjectByType<FPSPlayerController>();
         if (weaponSystem == null) weaponSystem = FindFirstObjectByType<FPSWeaponSystem>();
+
+        if (animator != null)
+        {
+            foreach (AnimatorControllerParameter param in animator.parameters)
+            {
+                if (param.nameHash == IsAimingHash)
+                {
+                    _hasIsAimingParam = true;
+                    break;
+                }
+            }
+        }
     }
 
     private void OnEnable()
@@ -104,10 +132,13 @@ public class AR1WeaponAnimator : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale <= 0f) return;
+
         HandleAnimatorParameters();
         HandleSway();
         HandleBobbing();
         HandleStateOffsets();
+        HandleZoomOffsets();
         HandleRecoilRecovery();
 
         ApplyFinalTransform();
@@ -122,17 +153,18 @@ public class AR1WeaponAnimator : MonoBehaviour
         }
 
         // 2. Prosedürel fiziksel geri tepme uygula
+        float recoilMult = IsZooming ? zoomRecoilMultiplier : 1f;
         _targetRecoilPos += new Vector3(
             Random.Range(-recoilKickPosition.x * 0.5f, recoilKickPosition.x * 0.5f),
             recoilKickPosition.y,
             recoilKickPosition.z
-        );
+        ) * recoilMult;
 
         _targetRecoilRot += new Vector3(
             recoilKickRotation.x,
             Random.Range(-recoilKickRotation.y, recoilKickRotation.y),
             Random.Range(-recoilKickRotation.z, recoilKickRotation.z)
-        );
+        ) * recoilMult;
     }
 
     private void OnWeaponReloadStarted(float duration)
@@ -163,12 +195,18 @@ public class AR1WeaponAnimator : MonoBehaviour
         animator.SetBool(IsRunningHash, isRunning);
         animator.SetBool(IsCrouchingHash, isCrouching);
         animator.SetBool(IsAirborneHash, !isGrounded);
+
+        if (_hasIsAimingParam)
+        {
+            animator.SetBool(IsAimingHash, IsZooming);
+        }
     }
 
     private void HandleSway()
     {
-        float mouseX = Input.GetAxisRaw("Mouse X") * swayAmount;
-        float mouseY = Input.GetAxisRaw("Mouse Y") * swayAmount;
+        float swayMult = IsZooming ? zoomSwayMultiplier : 1f;
+        float mouseX = Input.GetAxisRaw("Mouse X") * swayAmount * swayMult;
+        float mouseY = Input.GetAxisRaw("Mouse Y") * swayAmount * swayMult;
 
         mouseX = Mathf.Clamp(mouseX, -maxSwayAmount, maxSwayAmount);
         mouseY = Mathf.Clamp(mouseY, -maxSwayAmount, maxSwayAmount);
@@ -193,9 +231,10 @@ public class AR1WeaponAnimator : MonoBehaviour
 
         if (isMoving)
         {
+            float bobMult = IsZooming ? zoomBobMultiplier : 1f;
             float speed = playerController.IsSprinting ? sprintBobSpeed : walkBobSpeed;
-            float amountX = playerController.IsSprinting ? sprintBobAmountX : walkBobAmountX;
-            float amountY = playerController.IsSprinting ? sprintBobAmountY : walkBobAmountY;
+            float amountX = (playerController.IsSprinting ? sprintBobAmountX : walkBobAmountX) * bobMult;
+            float amountY = (playerController.IsSprinting ? sprintBobAmountY : walkBobAmountY) * bobMult;
 
             _bobTimer += Time.deltaTime * speed;
             float bobX = Mathf.Cos(_bobTimer * 0.5f) * amountX;
@@ -240,6 +279,15 @@ public class AR1WeaponAnimator : MonoBehaviour
         _stateRotOffset = Vector3.Lerp(_stateRotOffset, targetRot, Time.deltaTime * stateTransitionSpeed);
     }
 
+    private void HandleZoomOffsets()
+    {
+        Vector3 targetPos = IsZooming ? zoomPositionOffset : Vector3.zero;
+        Vector3 targetRot = IsZooming ? zoomRotationOffset : Vector3.zero;
+
+        _zoomPosOffset = Vector3.Lerp(_zoomPosOffset, targetPos, Time.deltaTime * zoomTransitionSpeed);
+        _zoomRotOffset = Vector3.Lerp(_zoomRotOffset, targetRot, Time.deltaTime * zoomTransitionSpeed);
+    }
+
     private void HandleRecoilRecovery()
     {
         // Hedef recoil sıfıra doğru toparlanır
@@ -253,14 +301,15 @@ public class AR1WeaponAnimator : MonoBehaviour
 
     private void ApplyFinalTransform()
     {
-        // Nihai Yerel Pozisyon: Default + Sway + Bobbing + State Offset + Recoil
-        transform.localPosition = defaultLocalPosition + _swayPos + _currentBobPos + _statePosOffset + _currentRecoilPos;
+        // Nihai Yerel Pozisyon: Default + Sway + Bobbing + State Offset + Zoom + Recoil
+        transform.localPosition = defaultLocalPosition + _swayPos + _currentBobPos + _statePosOffset + _zoomPosOffset + _currentRecoilPos;
 
-        // Nihai Yerel Rotasyon: Default * Sway * StateRot * Recoil
+        // Nihai Yerel Rotasyon: Default * Sway * StateRot * ZoomRot * Recoil
         Quaternion baseRot = Quaternion.Euler(defaultLocalRotation);
         Quaternion stateRot = Quaternion.Euler(_stateRotOffset);
+        Quaternion zoomRot = Quaternion.Euler(_zoomRotOffset);
         Quaternion recoilRot = Quaternion.Euler(_currentRecoilRot);
 
-        transform.localRotation = baseRot * _swayRot * stateRot * recoilRot;
+        transform.localRotation = baseRot * _swayRot * stateRot * zoomRot * recoilRot;
     }
 }

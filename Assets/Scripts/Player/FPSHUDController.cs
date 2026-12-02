@@ -48,6 +48,9 @@ public class FPSHUDController : MonoBehaviour
     [Tooltip("Toparlanma (damping) hızı")]
     [SerializeField] private float crosshairReturnSpeed = 15f;
 
+    [Tooltip("Zoom (nişan alma) sırasında crosshair mesafe çarpanı")]
+    [SerializeField, Range(0.2f, 1f)] private float zoomCrosshairMultiplier = 0.55f;
+
     [Tooltip("Atış anında crosshair parlaması")]
     [SerializeField] private Color crosshairNormalColor = new Color(1f, 1f, 1f, 0.85f);
     [SerializeField] private Color crosshairFireColor = new Color(0.2f, 0.85f, 1f, 1f);
@@ -232,10 +235,16 @@ public class FPSHUDController : MonoBehaviour
 
     private void UpdateCrosshairAnimation()
     {
+        float targetBaseDistance = crosshairBaseDistance;
+        if (weaponSystem != null && weaponSystem.IsZooming)
+        {
+            targetBaseDistance *= zoomCrosshairMultiplier;
+        }
+
         // Merkeze doğru yumuşak geri toplanma
         _currentCrosshairSpread = Mathf.Lerp(
             _currentCrosshairSpread,
-            crosshairBaseDistance,
+            targetBaseDistance,
             Time.deltaTime * crosshairReturnSpeed
         );
 

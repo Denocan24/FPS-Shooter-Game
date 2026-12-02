@@ -17,6 +17,9 @@ public class FPSPlayerController : MonoBehaviour
     [Tooltip("Çömelme hızı (m/s)")]
     [SerializeField] private float crouchSpeed = 2.5f;
 
+    [Tooltip("Zoom (nişan alma) sırasında yürüme hızı çarpanı")]
+    [SerializeField, Range(0.4f, 1f)] private float zoomWalkSpeedMultiplier = 0.75f;
+
     [Tooltip("Hız değişim yumuşaklığı (düşük = daha yumuşak)")]
     [SerializeField] private float speedSmoothTime = 0.1f;
 
@@ -93,6 +96,7 @@ public class FPSPlayerController : MonoBehaviour
 
     // ---- Dahili Değişkenler ----
     private CharacterController _controller;
+    private FPSWeaponSystem _weaponSystem;
     private Vector3 _velocity;
     private Vector3 _currentMoveDirection;
     private float _currentSpeedRef; // SmoothDamp referansı
@@ -106,6 +110,7 @@ public class FPSPlayerController : MonoBehaviour
     private void Awake()
     {
         _controller = GetComponent<CharacterController>();
+        _weaponSystem = GetComponent<FPSWeaponSystem>();
         if (healthSystem == null) healthSystem = GetComponent<FPSHealthSystem>();
         if (GetComponent<FPSPlayerAudio>() == null) gameObject.AddComponent<FPSPlayerAudio>();
         if (FindFirstObjectByType<FPSDeathScreenController>() == null) gameObject.AddComponent<FPSDeathScreenController>();
@@ -162,10 +167,12 @@ public class FPSPlayerController : MonoBehaviour
         float vertical = Input.GetAxisRaw("Vertical");
         InputVector = new Vector2(horizontal, vertical).normalized;
 
-        // Koşma kontrolü: sadece ileri giderken ve çömelmemişken koşulabilir
+        // Koşma kontrolü: sadece ileri giderken, çömelmemişken ve zoom yapmıyorken koşulabilir
+        bool isZooming = _weaponSystem != null && _weaponSystem.IsZooming;
         IsSprinting = Input.GetKey(KeyCode.LeftShift)
                       && vertical > 0.1f
                       && !IsCrouching
+                      && !isZooming
                       && IsGrounded;
     }
 
@@ -210,7 +217,8 @@ public class FPSPlayerController : MonoBehaviour
         }
         else
         {
-            _targetSpeed = walkSpeed;
+            bool isZooming = _weaponSystem != null && _weaponSystem.IsZooming;
+            _targetSpeed = isZooming ? walkSpeed * zoomWalkSpeedMultiplier : walkSpeed;
         }
 
         // Yumuşak hız geçişi

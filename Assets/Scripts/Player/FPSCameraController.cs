@@ -78,9 +78,25 @@ public class FPSCameraController : MonoBehaviour
     [Tooltip("FOV geçiş hızı")]
     [SerializeField] private float fovSmoothSpeed = 8f;
 
+    [Header("=== Zoom (Sağ Tık ADS) Ayarları ===")]
+    [Tooltip("Sağ tık basılı tutulduğundaki kamera FOV değeri")]
+    [SerializeField] private float zoomFOV = 38f;
+
+    [Tooltip("Zoom FOV geçiş hızı")]
+    [SerializeField] private float zoomFovSmoothSpeed = 12f;
+
+    [Tooltip("Zoom sırasında fare hassasiyeti çarpanı")]
+    [SerializeField, Range(0.1f, 1f)] private float zoomSensitivityMultiplier = 0.55f;
+
+    [Tooltip("Zoom sırasında head bob sarsıntı çarpanı")]
+    [SerializeField, Range(0f, 1f)] private float zoomBobMultiplier = 0.35f;
+
     [Header("=== Referanslar ===")]
     [Tooltip("Player hareket scripti (otomatik bulunur)")]
     [SerializeField] private FPSPlayerController playerController;
+
+    [Tooltip("Silah sistemi (otomatik bulunur)")]
+    [SerializeField] private FPSWeaponSystem weaponSystem;
 
     // ---- Dahili Değişkenler ----
     private Camera _camera;
@@ -114,10 +130,15 @@ public class FPSCameraController : MonoBehaviour
             _camera = GetComponentInChildren<Camera>();
         }
 
-        // Player controller'u bul
+        // Player controller ve weapon system'i bul
         if (playerController == null)
         {
             playerController = GetComponentInParent<FPSPlayerController>();
+        }
+        if (weaponSystem == null)
+        {
+            weaponSystem = GetComponentInParent<FPSWeaponSystem>();
+            if (weaponSystem == null) weaponSystem = FindAnyObjectByType<FPSWeaponSystem>();
         }
     }
 
@@ -134,7 +155,7 @@ public class FPSCameraController : MonoBehaviour
 
     private void Update()
     {
-        if (playerController == null) return;
+        if (playerController == null || Time.timeScale <= 0f) return;
 
         HandleMouseLook();
         HandleHeadBob();
@@ -148,9 +169,15 @@ public class FPSCameraController : MonoBehaviour
     /// </summary>
     private void HandleMouseLook()
     {
+        float sensitivity = mouseSensitivity;
+        if (weaponSystem != null && weaponSystem.IsZooming)
+        {
+            sensitivity *= zoomSensitivityMultiplier;
+        }
+
         Vector2 targetMouseDelta = new Vector2(
-            Input.GetAxisRaw("Mouse X") * mouseSensitivity,
-            Input.GetAxisRaw("Mouse Y") * mouseSensitivity
+            Input.GetAxisRaw("Mouse X") * sensitivity,
+            Input.GetAxisRaw("Mouse Y") * sensitivity
         );
 
         _currentMouseDelta = Vector2.SmoothDamp(
@@ -198,8 +225,14 @@ public class FPSCameraController : MonoBehaviour
         float frequency, amplitudeY, amplitudeX, tiltAngle;
         GetBobParameters(out frequency, out amplitudeY, out amplitudeX, out tiltAngle);
 
+        if (weaponSystem != null && weaponSystem.IsZooming)
+        {
+            amplitudeY *= zoomBobMultiplier;
+            amplitudeX *= zoomBobMultiplier;
+            tiltAngle *= zoomBobMultiplier;
+        }
+
         // Hıza göre frekansı ince ayarla
-        float speedRatio = playerController.CurrentSpeed / playerController.CurrentSpeed;
         _bobTimer += Time.deltaTime * frequency;
 
         // Dikey bob (sin dalgası) - adım benzeri hareket
@@ -285,14 +318,29 @@ public class FPSCameraController : MonoBehaviour
     }
 
     /// <summary>
-    /// Koşma sırasında FOV değişimi.
+    /// Koşma ve Zoom (sağ tık) sırasında FOV değişimi.
     /// </summary>
     private void HandleFOV()
     {
         if (_camera == null) return;
 
-        _targetFOV = playerController.IsSprinting ? sprintFOV : normalFOV;
-        _camera.fieldOfView = Mathf.Lerp(_camera.fieldOfView, _targetFOV, Time.deltaTime * fovSmoothSpeed);
+        bool isZooming = weaponSystem != null && weaponSystem.IsZooming;
+        float smoothSpeed = isZooming ? zoomFovSmoothSpeed : fovSmoothSpeed;
+
+        if (isZooming)
+        {
+            _targetFOV = zoomFOV;
+        }
+        else if (playerController.IsSprinting)
+        {
+            _targetFOV = sprintFOV;
+        }
+        else
+        {
+            _targetFOV = normalFOV;
+        }
+
+        _camera.fieldOfView = Mathf.Lerp(_camera.fieldOfView, _targetFOV, Time.deltaTime * smoothSpeed);
     }
 
     /// <summary>

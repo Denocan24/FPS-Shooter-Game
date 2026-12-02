@@ -38,11 +38,22 @@ public class FPSWeaponSystem : MonoBehaviour
     [Tooltip("Merminin çarpacağı katmanlar")]
     [SerializeField] private LayerMask hitLayerMask = ~0;
 
+    [Header("=== Nişan Alma (Zoom / ADS) Ayarları ===")]
+    [Tooltip("Sağ fare tuşuna basılı tutulduğunda zoom/nişan alma aktif olsun mu?")]
+    [SerializeField] private bool allowZoom = true;
+
+    [Tooltip("Şarjör yenileme sırasında zoom iptal edilsin mi?")]
+    [SerializeField] private bool cancelZoomOnReload = true;
+
+    [Tooltip("Zoom yaparken atışta crosshair genişleme çarpanı")]
+    [SerializeField, Range(0.1f, 1f)] private float zoomSpreadMultiplier = 0.5f;
+
     // ---- Public Durum Bilgileri ----
     public int CurrentAmmo { get; private set; }
     public int ReserveAmmo { get; private set; }
     public int MagazineSize => magazineSize;
     public bool IsReloading { get; private set; }
+    public bool IsZooming { get; private set; }
     public bool CanShoot => !IsReloading && _nextFireTime <= Time.time && CurrentAmmo > 0;
 
     // ---- Events ----
@@ -63,6 +74,9 @@ public class FPSWeaponSystem : MonoBehaviour
 
     /// <summary>Mermi ilk nesneye temas ettiğinde tetiklenir</summary>
     public event Action<RaycastHit> OnBulletHit;
+
+    /// <summary>Zoom (nişan alma) durumu değiştiğinde tetiklenir</summary>
+    public event Action<bool> OnZoomChanged;
 
     // ---- Dahili Değişkenler ----
     private float _nextFireTime;
@@ -86,14 +100,29 @@ public class FPSWeaponSystem : MonoBehaviour
         OnAmmoChanged?.Invoke(CurrentAmmo, ReserveAmmo);
     }
 
+    private void OnDisable()
+    {
+        SetZoomState(false);
+    }
+
     private void Update()
     {
-        if (Time.timeScale <= 0f) return;
+        if (Time.timeScale <= 0f)
+        {
+            SetZoomState(false);
+            return;
+        }
         HandleInput();
     }
 
     private void HandleInput()
     {
+        // Sağ fare tuşuna basılı tutulduğu sürece zoom yap, bırakıldığında sonlandır
+        bool wantsZoom = allowZoom
+                         && Input.GetMouseButton(1)
+                         && (!cancelZoomOnReload || !IsReloading);
+        SetZoomState(wantsZoom);
+
         // Ateş girdisi
         bool shootInput = isAutomatic ? Input.GetMouseButton(0) : Input.GetMouseButtonDown(0);
 
@@ -121,12 +150,20 @@ public class FPSWeaponSystem : MonoBehaviour
         }
     }
 
+    private void SetZoomState(bool zooming)
+    {
+        if (IsZooming == zooming) return;
+        IsZooming = zooming;
+        OnZoomChanged?.Invoke(IsZooming);
+    }
+
     private void Shoot()
     {
         _nextFireTime = Time.time + (1f / fireRate);
         CurrentAmmo--;
 
-        OnShoot?.Invoke(CurrentAmmo, ReserveAmmo, crosshairSpreadAmount);
+        float spread = IsZooming ? crosshairSpreadAmount * zoomSpreadMultiplier : crosshairSpreadAmount;
+        OnShoot?.Invoke(CurrentAmmo, ReserveAmmo, spread);
         OnAmmoChanged?.Invoke(CurrentAmmo, ReserveAmmo);
 
         PerformHitScan();
