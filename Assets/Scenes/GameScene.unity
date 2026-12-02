@@ -1793,6 +1793,7 @@ MonoBehaviour:
   zoomSwayMultiplier: 0.35
   zoomBobMultiplier: 0.35
   zoomRecoilMultiplier: 0.6
+  shotgunRecoilMultiplier: 1.85
 --- !u!95 &151912579
 Animator:
   serializedVersion: 7
@@ -2090,13 +2091,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f318eb6de4a6dd41bdc998f6e6a1e3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FPSWeaponSystem
-  magazineSize: 30
-  maxReserveAmmo: 120
-  fireRate: 10
-  reloadTime: 1.8
-  isAutomatic: 1
-  crosshairSpreadAmount: 25
-  weaponRange: 150
+  weapons:
+  - weaponName: AK-47
+    weaponType: 0
+    weaponModelObject: {fileID: 151912577}
+    magazineSize: 30
+    maxReserveAmmo: 120
+    fireRate: 10
+    isAutomatic: 1
+    pelletsPerShot: 1
+    pelletSpreadAngle: 0
+    zoomPelletSpreadMultiplier: 0.5
+    weaponRange: 150
+    crosshairSpreadAmount: 25
+    isShellByShellReload: 0
+    reloadTime: 1.8
+    pumpFinishTime: 0
+  - weaponName: Shotgun
+    weaponType: 1
+    weaponModelObject: {fileID: 542413163}
+    magazineSize: 8
+    maxReserveAmmo: 32
+    fireRate: 1.15
+    isAutomatic: 0
+    pelletsPerShot: 8
+    pelletSpreadAngle: 5.5
+    zoomPelletSpreadMultiplier: 0.65
+    weaponRange: 65
+    crosshairSpreadAmount: 55
+    isShellByShellReload: 1
+    reloadTime: 0.55
+    pumpFinishTime: 0.38
+  switchCooldown: 0.35
   shootCamera: {fileID: 0}
   hitLayerMask:
     serializedVersion: 2
@@ -2154,6 +2180,9 @@ MonoBehaviour:
   hurtVolume: 0.9
   gunshotClip: {fileID: 8300000, guid: b23c6f9437de0bb458031bd27f05bdd1, type: 3}
   reloadClip: {fileID: 8300000, guid: 079a0d001c57f004d88de7122806bf67, type: 3}
+  shotgunFireClip: {fileID: 0}
+  shotgunShellLoadClip: {fileID: 0}
+  shotgunPumpClip: {fileID: 0}
   gunshotVolume: 0.95
   reloadVolume: 0.85
 --- !u!114 &189033533
@@ -3263,10 +3292,12 @@ MonoBehaviour:
   crosshairBaseDistance: 12
   crosshairReturnSpeed: 15
   zoomCrosshairMultiplier: 0.55
+  shotgunCrosshairMultiplier: 1.6
   crosshairNormalColor: {r: 1, g: 1, b: 1, a: 0.85}
   crosshairFireColor: {r: 0.2, g: 0.85, b: 1, a: 1}
   currentAmmoText: {fileID: 1715099624}
   reserveAmmoText: {fileID: 2122532756}
+  weaponNameText: {fileID: 0}
   ammoContainer: {fileID: 2098874738}
   reloadProgressBar: {fileID: 1587006643}
   reloadGroup: {fileID: 243181289}
@@ -5904,6 +5935,150 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1001 &542413162
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1148466461}
+    m_Modifications:
+    - target: {fileID: 8502198946648645211, guid: 354f121efb561d647bf71866bf2c0841, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8502198946648645211, guid: 354f121efb561d647bf71866bf2c0841, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 8502198946648645211, guid: 354f121efb561d647bf71866bf2c0841, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 8502198946648645211, guid: 354f121efb561d647bf71866bf2c0841, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8502198946648645211, guid: 354f121efb561d647bf71866bf2c0841, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8502198946648645211, guid: 354f121efb561d647bf71866bf2c0841, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8502198946648645211, guid: 354f121efb561d647bf71866bf2c0841, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8502198946648645211, guid: 354f121efb561d647bf71866bf2c0841, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8502198946648645211, guid: 354f121efb561d647bf71866bf2c0841, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8502198946648645211, guid: 354f121efb561d647bf71866bf2c0841, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9130538387348980961, guid: 354f121efb561d647bf71866bf2c0841, type: 3}
+      propertyPath: m_Name
+      value: shotgun1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9130538387348980961, guid: 354f121efb561d647bf71866bf2c0841, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9130538387348980961, guid: 354f121efb561d647bf71866bf2c0841, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 542413166}
+    - targetCorrespondingSourceObject: {fileID: 9130538387348980961, guid: 354f121efb561d647bf71866bf2c0841, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 542413165}
+  m_SourcePrefab: {fileID: 100100000, guid: 354f121efb561d647bf71866bf2c0841, type: 3}
+--- !u!1 &542413163 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9130538387348980961, guid: 354f121efb561d647bf71866bf2c0841, type: 3}
+  m_PrefabInstance: {fileID: 542413162}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &542413164 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8502198946648645211, guid: 354f121efb561d647bf71866bf2c0841, type: 3}
+  m_PrefabInstance: {fileID: 542413162}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &542413165
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 542413163}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 091baee4a19897d47b2c8eda58d0f4e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AR1WeaponAnimator
+  playerController: {fileID: 0}
+  weaponSystem: {fileID: 0}
+  animator: {fileID: 0}
+  defaultLocalPosition: {x: 0, y: -0.05, z: 0.25}
+  defaultLocalRotation: {x: 0, y: 0, z: 0}
+  swayAmount: 1.8
+  maxSwayAmount: 5
+  swaySmooth: 8
+  swayRotationAmount: 2.5
+  recoilKickPosition: {x: 0, y: 0.02, z: -0.06}
+  recoilKickRotation: {x: -4.5, y: 1.2, z: 0.8}
+  recoilReturnSpeed: 16
+  recoilSnappiness: 25
+  walkBobSpeed: 9
+  walkBobAmountX: 0.008
+  walkBobAmountY: 0.012
+  sprintBobSpeed: 13
+  sprintBobAmountX: 0.015
+  sprintBobAmountY: 0.025
+  sprintPositionOffset: {x: 0.04, y: -0.07, z: -0.03}
+  sprintRotationOffset: {x: -12, y: 22, z: -10}
+  crouchPositionOffset: {x: 0, y: 0.015, z: 0.02}
+  crouchRotationOffset: {x: -2, y: 0, z: 0}
+  jumpPositionOffset: {x: 0, y: -0.04, z: -0.02}
+  jumpRotationOffset: {x: 6, y: 0, z: 0}
+  stateTransitionSpeed: 9
+  zoomPositionOffset: {x: 0, y: 0.01, z: -0.04}
+  zoomRotationOffset: {x: 0, y: 0, z: 0}
+  zoomTransitionSpeed: 12
+  zoomSwayMultiplier: 0.35
+  zoomBobMultiplier: 0.35
+  zoomRecoilMultiplier: 0.6
+  shotgunRecoilMultiplier: 1.85
+--- !u!95 &542413166
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 542413163}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: c7d1376d7baf6d542b43276d96df46b0, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!114 &548339261
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9780,6 +9955,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 151912576}
+  - {fileID: 542413164}
   m_Father: {fileID: 1070016313}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1151129225

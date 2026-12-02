@@ -41,6 +41,9 @@ public class FPSPlayerAudio : MonoBehaviour
     [Header("=== Silah Sesleri (Weapon) ===")]
     [SerializeField] private AudioClip gunshotClip;
     [SerializeField] private AudioClip reloadClip;
+    [SerializeField] private AudioClip shotgunFireClip;
+    [SerializeField] private AudioClip shotgunShellLoadClip;
+    [SerializeField] private AudioClip shotgunPumpClip;
     [SerializeField, Range(0f, 1f)] private float gunshotVolume = 0.95f;
     [SerializeField, Range(0f, 1f)] private float reloadVolume = 0.85f;
 
@@ -65,6 +68,9 @@ public class FPSPlayerAudio : MonoBehaviour
         // Eğer Inspector'dan henüz atanmamışsa Resources/AssetDatabase mantığıyla otomatik yükle
         if (gunshotClip == null) gunshotClip = Resources.Load<AudioClip>("Audio/gunshot");
         if (reloadClip == null) reloadClip = Resources.Load<AudioClip>("Audio/reload");
+        if (shotgunFireClip == null) shotgunFireClip = Resources.Load<AudioClip>("Audio/shotgun_fire");
+        if (shotgunShellLoadClip == null) shotgunShellLoadClip = Resources.Load<AudioClip>("Audio/shotgun_shell_load");
+        if (shotgunPumpClip == null) shotgunPumpClip = Resources.Load<AudioClip>("Audio/shotgun_pump");
         if (hurtClip == null) hurtClip = Resources.Load<AudioClip>("Audio/hurt");
         if (landSoftClip == null) landSoftClip = Resources.Load<AudioClip>("Audio/land_soft");
         if (landHardClip == null) landHardClip = Resources.Load<AudioClip>("Audio/land_hard");
@@ -115,6 +121,9 @@ public class FPSPlayerAudio : MonoBehaviour
         {
             weaponSystem.OnShoot += HandleWeaponShoot;
             weaponSystem.OnReloadStart += HandleWeaponReloadStart;
+            weaponSystem.OnReloadShell += HandleShotgunShellLoad;
+            weaponSystem.OnReloadPump += HandleShotgunPump;
+            weaponSystem.OnWeaponSwitched += HandleWeaponSwitched;
         }
     }
 
@@ -128,6 +137,9 @@ public class FPSPlayerAudio : MonoBehaviour
         {
             weaponSystem.OnShoot -= HandleWeaponShoot;
             weaponSystem.OnReloadStart -= HandleWeaponReloadStart;
+            weaponSystem.OnReloadShell -= HandleShotgunShellLoad;
+            weaponSystem.OnReloadPump -= HandleShotgunPump;
+            weaponSystem.OnWeaponSwitched -= HandleWeaponSwitched;
         }
     }
 
@@ -243,20 +255,56 @@ public class FPSPlayerAudio : MonoBehaviour
     // --- ATEŞ ETME SESİ ---
     private void HandleWeaponShoot(int curAmmo, int resAmmo, float spread)
     {
-        if (gunshotClip != null && weaponSource != null)
+        if (weaponSource == null) return;
+
+        AudioClip clip = (weaponSystem != null && weaponSystem.IsShotgun && shotgunFireClip != null)
+            ? shotgunFireClip
+            : gunshotClip;
+
+        if (clip != null)
         {
             weaponSource.pitch = Random.Range(0.96f, 1.04f); // Hafif mekanik varyasyon
-            weaponSource.PlayOneShot(gunshotClip, gunshotVolume);
+            weaponSource.PlayOneShot(clip, gunshotVolume);
         }
     }
 
     // --- ŞARJÖR YENİLEME SESİ ---
     private void HandleWeaponReloadStart(float duration)
     {
+        // Pompalı tüfek sesleri fişek başına HandleShotgunShellLoad ile çalınır
+        if (weaponSystem != null && weaponSystem.IsShotgun) return;
+
         if (reloadClip != null && weaponSource != null)
         {
             weaponSource.pitch = 1.0f;
             weaponSource.PlayOneShot(reloadClip, reloadVolume);
+        }
+    }
+
+    private void HandleShotgunShellLoad()
+    {
+        if (shotgunShellLoadClip != null && weaponSource != null)
+        {
+            weaponSource.pitch = Random.Range(0.95f, 1.05f);
+            weaponSource.PlayOneShot(shotgunShellLoadClip, reloadVolume);
+        }
+    }
+
+    private void HandleShotgunPump()
+    {
+        if (shotgunPumpClip != null && weaponSource != null)
+        {
+            weaponSource.pitch = Random.Range(0.97f, 1.03f);
+            weaponSource.PlayOneShot(shotgunPumpClip, reloadVolume);
+        }
+    }
+
+    private void HandleWeaponSwitched(int slotIndex, FPSWeaponSystem.WeaponSlotConfig weapon)
+    {
+        if (weaponSource != null && shotgunShellLoadClip != null)
+        {
+            weaponSource.pitch = slotIndex == 1 ? 0.9f : 1.15f;
+            weaponSource.PlayOneShot(shotgunShellLoadClip, 0.55f);
         }
     }
 }

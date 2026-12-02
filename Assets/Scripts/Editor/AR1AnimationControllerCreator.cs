@@ -21,6 +21,7 @@ public static class AR1AnimationControllerCreator
         controller.AddParameter("Fire", AnimatorControllerParameterType.Trigger);
         controller.AddParameter("Reload", AnimatorControllerParameterType.Trigger);
         controller.AddParameter("ReloadEmpty", AnimatorControllerParameterType.Trigger);
+        controller.AddParameter("Draw", AnimatorControllerParameterType.Trigger);
 
         // Animasyon klipleri
         string animFolder = "Assets/Resources/GLASSOFCOINS - FPS low poly fps/ar1(automatic rifle)/ar1(automatic rifle)_anim/";
@@ -30,6 +31,7 @@ public static class AR1AnimationControllerCreator
         AnimationClip reloadClip = AssetDatabase.LoadAssetAtPath<AnimationClip>(animFolder + "ar1(automatic rifle)_hands_Reload_ar1(automatic rifle).anim");
         AnimationClip reloadEmptyClip = AssetDatabase.LoadAssetAtPath<AnimationClip>(animFolder + "ar1(automatic rifle)_hands_ReloadNoAmmo_ar1(automatic rifle).anim");
         AnimationClip aimIdleClip = AssetDatabase.LoadAssetAtPath<AnimationClip>(animFolder + "ar1(automatic rifle)_hands_AimIdle_ar1(automatic rifle).anim");
+        AnimationClip drawClip = AssetDatabase.LoadAssetAtPath<AnimationClip>(animFolder + "ar1(automatic rifle)_hands_draw_ar1(automatic rifle).anim");
 
         AnimatorStateMachine rootStateMachine = controller.layers[0].stateMachine;
 
@@ -39,6 +41,9 @@ public static class AR1AnimationControllerCreator
 
         AnimatorState aimIdleState = rootStateMachine.AddState("AimIdle");
         aimIdleState.motion = aimIdleClip;
+
+        AnimatorState drawState = rootStateMachine.AddState("Draw");
+        drawState.motion = drawClip;
 
         AnimatorState runState = rootStateMachine.AddState("Run");
         runState.motion = runClip;
@@ -76,6 +81,18 @@ public static class AR1AnimationControllerCreator
         fromAim.AddCondition(AnimatorConditionMode.IfNot, 0, "IsAiming");
         fromAim.hasExitTime = false;
         fromAim.duration = 0.12f;
+
+        // AnyState -> Draw
+        AnimatorStateTransition anyToDraw = rootStateMachine.AddAnyStateTransition(drawState);
+        anyToDraw.AddCondition(AnimatorConditionMode.If, 0, "Draw");
+        anyToDraw.hasExitTime = false;
+        anyToDraw.duration = 0.05f;
+        anyToDraw.canTransitionToSelf = true;
+
+        AnimatorStateTransition drawToIdle = drawState.AddTransition(idleState);
+        drawToIdle.hasExitTime = true;
+        drawToIdle.exitTime = 0.9f;
+        drawToIdle.duration = 0.15f;
 
         // AnyState -> Fire
         AnimatorStateTransition anyToFire = rootStateMachine.AddAnyStateTransition(fireState);

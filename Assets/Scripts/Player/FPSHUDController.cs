@@ -51,6 +51,9 @@ public class FPSHUDController : MonoBehaviour
     [Tooltip("Zoom (nişan alma) sırasında crosshair mesafe çarpanı")]
     [SerializeField, Range(0.2f, 1f)] private float zoomCrosshairMultiplier = 0.55f;
 
+    [Tooltip("Pompalı tüfek seçiliyken crosshair genişlik çarpanı")]
+    [SerializeField] private float shotgunCrosshairMultiplier = 1.6f;
+
     [Tooltip("Atış anında crosshair parlaması")]
     [SerializeField] private Color crosshairNormalColor = new Color(1f, 1f, 1f, 0.85f);
     [SerializeField] private Color crosshairFireColor = new Color(0.2f, 0.85f, 1f, 1f);
@@ -58,6 +61,7 @@ public class FPSHUDController : MonoBehaviour
     [Header("=== Cephane Elemanları ===")]
     [SerializeField] private TextMeshProUGUI currentAmmoText;
     [SerializeField] private TextMeshProUGUI reserveAmmoText;
+    [SerializeField] private TextMeshProUGUI weaponNameText;
     [SerializeField] private RectTransform ammoContainer; // Punch / recoil ölçeklemesi için
     [SerializeField] private Image reloadProgressBar;
     [SerializeField] private CanvasGroup reloadGroup;
@@ -113,6 +117,7 @@ public class FPSHUDController : MonoBehaviour
             weaponSystem.OnReloadComplete += HandleReloadComplete;
             weaponSystem.OnAmmoChanged += HandleAmmoChanged;
             weaponSystem.OnDryFire += HandleDryFire;
+            weaponSystem.OnWeaponSwitched += HandleWeaponSwitched;
         }
     }
 
@@ -130,6 +135,7 @@ public class FPSHUDController : MonoBehaviour
             weaponSystem.OnReloadComplete -= HandleReloadComplete;
             weaponSystem.OnAmmoChanged -= HandleAmmoChanged;
             weaponSystem.OnDryFire -= HandleDryFire;
+            weaponSystem.OnWeaponSwitched -= HandleWeaponSwitched;
         }
     }
 
@@ -139,8 +145,36 @@ public class FPSHUDController : MonoBehaviour
         if (damageVignette != null) damageVignette.alpha = 0f;
         if (lowAmmoWarningText != null) lowAmmoWarningText.gameObject.SetActive(false);
 
+        EnsureWeaponNameLabel();
+        if (weaponSystem != null && weaponSystem.CurrentWeapon != null)
+        {
+            HandleWeaponSwitched(weaponSystem.CurrentWeaponIndex, weaponSystem.CurrentWeapon);
+            HandleAmmoChanged(weaponSystem.CurrentAmmo, weaponSystem.ReserveAmmo);
+        }
+
         _currentCrosshairSpread = crosshairBaseDistance;
         UpdateCrosshairPositions(_currentCrosshairSpread);
+    }
+
+    private void EnsureWeaponNameLabel()
+    {
+        if (weaponNameText != null || ammoContainer == null) return;
+
+        GameObject labelGO = new GameObject("Weapon_Name_Text", typeof(RectTransform));
+        labelGO.transform.SetParent(ammoContainer, false);
+
+        RectTransform rt = labelGO.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0f, 1f);
+        rt.anchorMax = new Vector2(1f, 1f);
+        rt.pivot = new Vector2(1f, 0f);
+        rt.anchoredPosition = new Vector2(0f, 18f);
+        rt.sizeDelta = new Vector2(0f, 26f);
+
+        weaponNameText = labelGO.AddComponent<TextMeshProUGUI>();
+        weaponNameText.fontSize = 18f;
+        weaponNameText.fontStyle = FontStyles.Bold;
+        weaponNameText.alignment = TextAlignmentOptions.MidlineRight;
+        weaponNameText.color = new Color(0.8f, 0.9f, 1f, 0.9f);
     }
 
     private void Update()
@@ -227,7 +261,7 @@ public class FPSHUDController : MonoBehaviour
     private void HandleWeaponShoot(int curAmmo, int resAmmo, float spreadAmount)
     {
         _currentCrosshairSpread += spreadAmount;
-        _currentCrosshairSpread = Mathf.Min(_currentCrosshairSpread, 80f);
+        _currentCrosshairSpread = Mathf.Min(_currentCrosshairSpread, 110f);
 
         // Atışta crosshair parlasın
         SetCrosshairColor(crosshairFireColor);
@@ -236,6 +270,10 @@ public class FPSHUDController : MonoBehaviour
     private void UpdateCrosshairAnimation()
     {
         float targetBaseDistance = crosshairBaseDistance;
+        if (weaponSystem != null && weaponSystem.IsShotgun)
+        {
+            targetBaseDistance *= shotgunCrosshairMultiplier;
+        }
         if (weaponSystem != null && weaponSystem.IsZooming)
         {
             targetBaseDistance *= zoomCrosshairMultiplier;
@@ -313,6 +351,14 @@ public class FPSHUDController : MonoBehaviour
         _ammoPunchCoroutine = StartCoroutine(AnimateAmmoDryFirePunch());
     }
 
+    private void HandleWeaponSwitched(int slotIndex, FPSWeaponSystem.WeaponSlotConfig weapon)
+    {
+        if (weaponNameText != null && weapon != null)
+        {
+            weaponNameText.text = $"[{slotIndex + 1}] {weapon.weaponName.ToUpperInvariant()}";
+        }
+    }
+
     private void HandleReloadStart(float duration)
     {
         if (_reloadProgressCoroutine != null) StopCoroutine(_reloadProgressCoroutine);
@@ -321,6 +367,11 @@ public class FPSHUDController : MonoBehaviour
 
     private void HandleReloadComplete(int current, int reserve)
     {
+        if (_reloadProgressCoroutine != null)
+        {
+            StopCoroutine(_reloadProgressCoroutine);
+            _reloadProgressCoroutine = null;
+        }
         if (reloadGroup != null) reloadGroup.alpha = 0f;
     }
 

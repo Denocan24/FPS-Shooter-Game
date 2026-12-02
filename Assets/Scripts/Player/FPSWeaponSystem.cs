@@ -1,37 +1,78 @@
 using UnityEngine;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 
 /// <summary>
-/// FPS Silah Sistemi — Ateş etme, şarjör değiştirme (reload), cephane takibi ve mermi saçılımı.
-/// UI ve Crosshair animasyonları için eventler fırlatır.
+/// Çoklu FPS Silah Sistemi:
+/// 1 Tuşu -> AK-47 (Otomatik Tüfek: seri atış, 30'luk şarjör, tekli mermi)
+/// 2 Tuşu -> Pompalı Tüfek (Shotgun: yarı otomatik pompalı, 8 saçmalı yayılım, tek tek fişek doldurma)
+/// Sağ Tık -> Nişan Alma (Zoom / ADS)
 /// </summary>
 public class FPSWeaponSystem : MonoBehaviour
 {
-    [Header("=== Mühimmat Ayarları ===")]
-    [Tooltip("Şarjör kapasitesi")]
-    [SerializeField] private int magazineSize = 30;
+    public enum WeaponType
+    {
+        AutomaticRifle,
+        Shotgun
+    }
 
-    [Tooltip("Toplam yedek mermi")]
-    [SerializeField] private int maxReserveAmmo = 120;
+    [System.Serializable]
+    public class WeaponSlotConfig
+    {
+        [Tooltip("Silah adı (UI ve debug için)")]
+        public string weaponName = "AK-47";
 
-    [Tooltip("Atış hızı (saniyede mermi sayısı)")]
-    [SerializeField] private float fireRate = 10f; // Dakikada 600 mermi
+        [Tooltip("Silah mekaniği türü")]
+        public WeaponType weaponType = WeaponType.AutomaticRifle;
 
-    [Tooltip("Şarjör değiştirme süresi (saniye)")]
-    [SerializeField] private float reloadTime = 1.8f;
+        [Tooltip("Sahnede açılıp kapatılacak el + silah modeli")]
+        public GameObject weaponModelObject;
 
-    [Tooltip("Otomatik atış modu açık mı? (Basılı tutunca seri atar)")]
-    [SerializeField] private bool isAutomatic = true;
+        [Header("--- Mühimmat ---")]
+        public int magazineSize = 30;
+        public int maxReserveAmmo = 120;
 
-    [Header("=== Geri Tepme & Saçılım ===")]
-    [Tooltip("Atış başına crosshair genişleme miktarı")]
-    [SerializeField] private float crosshairSpreadAmount = 25f;
+        [Header("--- Atış ---")]
+        [Tooltip("Saniyede atış sayısı (AK-47: 10, Pompalı: 1.15)")]
+        public float fireRate = 10f;
+
+        [Tooltip("Basılı tutunca seri atış yapar mı?")]
+        public bool isAutomatic = true;
+
+        [Tooltip("Tek atışta çıkan saçma/mermi sayısı (AK-47: 1, Pompalı: 8)")]
+        public int pelletsPerShot = 1;
+
+        [Tooltip("Saçılma koni açısı (derece)")]
+        public float pelletSpreadAngle = 0f;
+
+        [Tooltip("Zoom yaparken saçılma çarpanı")]
+        [Range(0.1f, 1f)] public float zoomPelletSpreadMultiplier = 0.65f;
+
+        [Tooltip("Mermi menzili (metre)")]
+        public float weaponRange = 150f;
+
+        [Tooltip("Atış başına crosshair genişleme miktarı")]
+        public float crosshairSpreadAmount = 25f;
+
+        [Header("--- Şarjör / Fişek Yenileme ---")]
+        [Tooltip("True ise fişekler tek tek doldurulur (Pompalı tüfek gibi)")]
+        public bool isShellByShellReload = false;
+
+        [Tooltip("Normal silahta tam şarjör süresi; tek tek doldurmada fişek başına süre")]
+        public float reloadTime = 1.8f;
+
+        [Tooltip("Pompalı doldurma bittiğinde kurma kolu çekme süresi")]
+        public float pumpFinishTime = 0.38f;
+    }
+
+    [Header("=== Silah Slotları (1: AK-47, 2: Pompalı) ===")]
+    [SerializeField] private List<WeaponSlotConfig> weapons = new List<WeaponSlotConfig>();
+
+    [Tooltip("Silah değiştirme geçiş bekleme süresi (saniye)")]
+    [SerializeField] private float switchCooldown = 0.35f;
 
     [Header("=== Atış & İsabet (Raycast) Ayarları ===")]
-    [Tooltip("Mermi menzili (metre)")]
-    [SerializeField] private float weaponRange = 150f;
-
     [Tooltip("Atış ışınının çıkacağı kamera (boşsa Main Camera otomatik bulunur)")]
     [SerializeField] private Camera shootCamera;
 
@@ -49,19 +90,51 @@ public class FPSWeaponSystem : MonoBehaviour
     [SerializeField, Range(0.1f, 1f)] private float zoomSpreadMultiplier = 0.5f;
 
     // ---- Public Durum Bilgileri ----
-    public int CurrentAmmo { get; private set; }
-    public int ReserveAmmo { get; private set; }
-    public int MagazineSize => magazineSize;
+    public int CurrentWeaponIndex { get; private set; }
+    public WeaponSlotConfig CurrentWeapon =>
+        (weapons != null && CurrentWeaponIndex >= 0 && CurrentWeaponIndex < weapons.Count)
+            ? weapons[CurrentWeaponIndex]
+            : null;
+
+    public bool IsShotgun => CurrentWeapon != null && CurrentWeapon.weaponType == WeaponType.Shotgun;
+
+    public int CurrentAmmo
+    {
+        get => (_ammoInMag != null && CurrentWeaponIndex < _ammoInMag.Length) ? _ammoInMag[CurrentWeaponIndex] : 0;
+        private set
+        {
+            if (_ammoInMag != null && CurrentWeaponIndex < _ammoInMag.Length)
+                _ammoInMag[CurrentWeaponIndex] = value;
+        }
+    }
+
+    public int ReserveAmmo
+    {
+        get => (_ammoReserve != null && CurrentWeaponIndex < _ammoReserve.Length) ? _ammoReserve[CurrentWeaponIndex] : 0;
+        private set
+        {
+            if (_ammoReserve != null && CurrentWeaponIndex < _ammoReserve.Length)
+                _ammoReserve[CurrentWeaponIndex] = value;
+        }
+    }
+
+    public int MagazineSize => CurrentWeapon != null ? CurrentWeapon.magazineSize : 30;
     public bool IsReloading { get; private set; }
     public bool IsZooming { get; private set; }
-    public bool CanShoot => !IsReloading && _nextFireTime <= Time.time && CurrentAmmo > 0;
+    public bool CanShoot => CurrentWeapon != null && !IsReloading && _nextFireTime <= Time.time && CurrentAmmo > 0;
 
     // ---- Events ----
-    /// <summary>Ateş edildiğinde tetiklenir (kalan mermi, yedek mermi, saçılım miktarı)</summary>
+    /// <summary>Ateş edildiğinde tetiklenir (kalan mermi, yedek mermi, crosshair saçılımı)</summary>
     public event Action<int, int, float> OnShoot;
 
-    /// <summary>Şarjör yenileme başladığında tetiklenir (yenileme süresi)</summary>
+    /// <summary>Şarjör yenileme başladığında tetiklenir (toplam tahmini süre)</summary>
     public event Action<float> OnReloadStart;
+
+    /// <summary>Pompalı tüfekte her bir fişek sürüldüğünde tetiklenir</summary>
+    public event Action OnReloadShell;
+
+    /// <summary>Pompalı tüfek doldurma bittiğinde kurma kolu çekilirken tetiklenir</summary>
+    public event Action OnReloadPump;
 
     /// <summary>Şarjör yenileme bittiğinde tetiklenir (yeni mermi, yedek mermi)</summary>
     public event Action<int, int> OnReloadComplete;
@@ -78,7 +151,12 @@ public class FPSWeaponSystem : MonoBehaviour
     /// <summary>Zoom (nişan alma) durumu değiştiğinde tetiklenir</summary>
     public event Action<bool> OnZoomChanged;
 
+    /// <summary>Silah değiştirildiğinde tetiklenir (slot index, silah konfigürasyonu)</summary>
+    public event Action<int, WeaponSlotConfig> OnWeaponSwitched;
+
     // ---- Dahili Değişkenler ----
+    private int[] _ammoInMag;
+    private int[] _ammoReserve;
     private float _nextFireTime;
     private Coroutine _reloadCoroutine;
 
@@ -91,13 +169,14 @@ public class FPSWeaponSystem : MonoBehaviour
         {
             gameObject.AddComponent<FPSBulletImpact>();
         }
+
+        EnsureDefaultWeapons();
+        InitializeAmmoPools();
     }
 
     private void Start()
     {
-        CurrentAmmo = magazineSize;
-        ReserveAmmo = maxReserveAmmo;
-        OnAmmoChanged?.Invoke(CurrentAmmo, ReserveAmmo);
+        EquipWeapon(0, true);
     }
 
     private void OnDisable()
@@ -115,16 +194,117 @@ public class FPSWeaponSystem : MonoBehaviour
         HandleInput();
     }
 
+    private void EnsureDefaultWeapons()
+    {
+        if (weapons == null) weapons = new List<WeaponSlotConfig>();
+
+        if (weapons.Count == 0)
+        {
+            weapons.Add(new WeaponSlotConfig
+            {
+                weaponName = "AK-47",
+                weaponType = WeaponType.AutomaticRifle,
+                magazineSize = 30,
+                maxReserveAmmo = 120,
+                fireRate = 10f,
+                isAutomatic = true,
+                pelletsPerShot = 1,
+                pelletSpreadAngle = 0f,
+                zoomPelletSpreadMultiplier = 0.5f,
+                weaponRange = 150f,
+                crosshairSpreadAmount = 25f,
+                isShellByShellReload = false,
+                reloadTime = 1.8f,
+                pumpFinishTime = 0f
+            });
+
+            weapons.Add(new WeaponSlotConfig
+            {
+                weaponName = "Shotgun",
+                weaponType = WeaponType.Shotgun,
+                magazineSize = 8,
+                maxReserveAmmo = 32,
+                fireRate = 1.15f,
+                isAutomatic = false,
+                pelletsPerShot = 8,
+                pelletSpreadAngle = 5.5f,
+                zoomPelletSpreadMultiplier = 0.65f,
+                weaponRange = 65f,
+                crosshairSpreadAmount = 55f,
+                isShellByShellReload = true,
+                reloadTime = 0.55f,
+                pumpFinishTime = 0.38f
+            });
+        }
+
+        // Eksik model referanslarını WeaponHolder altından otomatik bul
+        Transform holder = FindWeaponHolder();
+        if (holder != null)
+        {
+            if (weapons.Count > 0 && weapons[0].weaponModelObject == null)
+            {
+                Transform ar1 = holder.Find("ar1(automatic rifle)");
+                if (ar1 != null) weapons[0].weaponModelObject = ar1.gameObject;
+            }
+            if (weapons.Count > 1 && weapons[1].weaponModelObject == null)
+            {
+                Transform sg = holder.Find("shotgun1");
+                if (sg != null) weapons[1].weaponModelObject = sg.gameObject;
+            }
+        }
+    }
+
+    private Transform FindWeaponHolder()
+    {
+        if (shootCamera != null)
+        {
+            Transform t = shootCamera.transform.Find("WeaponHolder");
+            if (t != null) return t;
+        }
+        GameObject holderGO = GameObject.Find("WeaponHolder");
+        return holderGO != null ? holderGO.transform : null;
+    }
+
+    private void InitializeAmmoPools()
+    {
+        _ammoInMag = new int[weapons.Count];
+        _ammoReserve = new int[weapons.Count];
+        for (int i = 0; i < weapons.Count; i++)
+        {
+            _ammoInMag[i] = weapons[i].magazineSize;
+            _ammoReserve[i] = weapons[i].maxReserveAmmo;
+        }
+    }
+
     private void HandleInput()
     {
+        // 1 ve 2 tuşlarıyla silah değiştirme
+        if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1))
+        {
+            SwitchWeapon(0);
+        }
+        else if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2))
+        {
+            SwitchWeapon(1);
+        }
+
+        WeaponSlotConfig activeWeapon = CurrentWeapon;
+        if (activeWeapon == null) return;
+
         // Sağ fare tuşuna basılı tutulduğu sürece zoom yap, bırakıldığında sonlandır
         bool wantsZoom = allowZoom
                          && Input.GetMouseButton(1)
                          && (!cancelZoomOnReload || !IsReloading);
         SetZoomState(wantsZoom);
 
+        // Pompalı tüfekte fişek doldururken ateş tuşuna basılırsa doldurmayı kes ve ateş et
+        if (IsReloading && activeWeapon.isShellByShellReload && CurrentAmmo > 0 && Input.GetMouseButtonDown(0))
+        {
+            CancelReload();
+        }
+
         // Ateş girdisi
-        bool shootInput = isAutomatic ? Input.GetMouseButton(0) : Input.GetMouseButtonDown(0);
+        bool shootInput = activeWeapon.isAutomatic ? Input.GetMouseButton(0) : Input.GetMouseButtonDown(0);
 
         if (shootInput)
         {
@@ -135,7 +315,6 @@ public class FPSWeaponSystem : MonoBehaviour
             else if (!IsReloading && CurrentAmmo <= 0 && Input.GetMouseButtonDown(0))
             {
                 OnDryFire?.Invoke();
-                // Otomatik reload denemesi yapılabilir
                 if (ReserveAmmo > 0)
                 {
                     StartReload();
@@ -143,11 +322,46 @@ public class FPSWeaponSystem : MonoBehaviour
             }
         }
 
-        // R tuşu ile şarjör yenileme
-        if (Input.GetKeyDown(KeyCode.R) && !IsReloading && CurrentAmmo < magazineSize && ReserveAmmo > 0)
+        // R tuşu ile şarjör / fişek yenileme
+        if (Input.GetKeyDown(KeyCode.R) && !IsReloading && CurrentAmmo < activeWeapon.magazineSize && ReserveAmmo > 0)
         {
             StartReload();
         }
+    }
+
+    public void SwitchWeapon(int slotIndex)
+    {
+        if (weapons == null || slotIndex < 0 || slotIndex >= weapons.Count) return;
+        if (slotIndex == CurrentWeaponIndex) return;
+
+        EquipWeapon(slotIndex, false);
+    }
+
+    private void EquipWeapon(int slotIndex, bool instant)
+    {
+        if (weapons == null || slotIndex < 0 || slotIndex >= weapons.Count) return;
+
+        // Aktif reload veya zoom varsa temizle
+        if (IsReloading)
+        {
+            CancelReload();
+        }
+        SetZoomState(false);
+
+        CurrentWeaponIndex = slotIndex;
+
+        for (int i = 0; i < weapons.Count; i++)
+        {
+            if (weapons[i].weaponModelObject != null)
+            {
+                weapons[i].weaponModelObject.SetActive(i == slotIndex);
+            }
+        }
+
+        _nextFireTime = instant ? Time.time : Time.time + switchCooldown;
+
+        OnWeaponSwitched?.Invoke(CurrentWeaponIndex, CurrentWeapon);
+        OnAmmoChanged?.Invoke(CurrentAmmo, ReserveAmmo);
     }
 
     private void SetZoomState(bool zooming)
@@ -159,74 +373,153 @@ public class FPSWeaponSystem : MonoBehaviour
 
     private void Shoot()
     {
-        _nextFireTime = Time.time + (1f / fireRate);
+        WeaponSlotConfig weapon = CurrentWeapon;
+        if (weapon == null) return;
+
+        _nextFireTime = Time.time + (1f / Mathf.Max(0.1f, weapon.fireRate));
         CurrentAmmo--;
 
-        float spread = IsZooming ? crosshairSpreadAmount * zoomSpreadMultiplier : crosshairSpreadAmount;
+        float spread = IsZooming ? weapon.crosshairSpreadAmount * zoomSpreadMultiplier : weapon.crosshairSpreadAmount;
         OnShoot?.Invoke(CurrentAmmo, ReserveAmmo, spread);
         OnAmmoChanged?.Invoke(CurrentAmmo, ReserveAmmo);
 
-        PerformHitScan();
+        PerformHitScan(weapon);
     }
 
-    private void PerformHitScan()
+    private void PerformHitScan(WeaponSlotConfig weapon)
     {
         if (shootCamera == null) shootCamera = Camera.main;
         if (shootCamera == null) return;
 
-        Ray ray = shootCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        RaycastHit[] hits = Physics.RaycastAll(ray, weaponRange, hitLayerMask, QueryTriggerInteraction.Ignore);
+        int pellets = Mathf.Max(1, weapon.pelletsPerShot);
+        float coneAngle = weapon.pelletSpreadAngle * (IsZooming ? weapon.zoomPelletSpreadMultiplier : 1f);
+        float spreadRadius = coneAngle > 0f ? Mathf.Tan(coneAngle * Mathf.Deg2Rad) : 0f;
 
-        if (hits.Length == 0) return;
+        Ray centerRay = shootCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
 
-        bool found = false;
-        RaycastHit closestHit = default;
-        float closestDistance = float.MaxValue;
-
-        for (int i = 0; i < hits.Length; i++)
+        for (int p = 0; p < pellets; p++)
         {
-            Transform hitTransform = hits[i].collider.transform;
-            // Oyuncunun kendi collider'larını (CharacterController, Model CapsuleCollider vb.) yoksay
-            if (hitTransform == transform || hitTransform.IsChildOf(transform))
-                continue;
-
-            if (hits[i].distance < closestDistance)
+            Vector3 direction = centerRay.direction;
+            if (spreadRadius > 0f)
             {
-                closestDistance = hits[i].distance;
-                closestHit = hits[i];
-                found = true;
+                Vector2 offset = UnityEngine.Random.insideUnitCircle * spreadRadius;
+                direction = (centerRay.direction
+                             + shootCamera.transform.right * offset.x
+                             + shootCamera.transform.up * offset.y).normalized;
             }
-        }
 
-        if (found)
-        {
-            OnBulletHit?.Invoke(closestHit);
+            RaycastHit[] hits = Physics.RaycastAll(
+                centerRay.origin,
+                direction,
+                weapon.weaponRange,
+                hitLayerMask,
+                QueryTriggerInteraction.Ignore
+            );
+
+            if (hits.Length == 0) continue;
+
+            bool found = false;
+            RaycastHit closestHit = default;
+            float closestDistance = float.MaxValue;
+
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Transform hitTransform = hits[i].collider.transform;
+                if (hitTransform == transform || hitTransform.IsChildOf(transform))
+                    continue;
+
+                if (hits[i].distance < closestDistance)
+                {
+                    closestDistance = hits[i].distance;
+                    closestHit = hits[i];
+                    found = true;
+                }
+            }
+
+            if (found)
+            {
+                OnBulletHit?.Invoke(closestHit);
+            }
         }
     }
 
     public void StartReload()
     {
-        if (IsReloading || CurrentAmmo >= magazineSize || ReserveAmmo <= 0) return;
+        WeaponSlotConfig weapon = CurrentWeapon;
+        if (weapon == null || IsReloading || CurrentAmmo >= weapon.magazineSize || ReserveAmmo <= 0) return;
 
         if (_reloadCoroutine != null)
         {
             StopCoroutine(_reloadCoroutine);
         }
-        _reloadCoroutine = StartCoroutine(ReloadRoutine());
+
+        if (weapon.isShellByShellReload)
+        {
+            _reloadCoroutine = StartCoroutine(ShellByShellReloadRoutine(weapon));
+        }
+        else
+        {
+            _reloadCoroutine = StartCoroutine(MagazineReloadRoutine(weapon));
+        }
     }
 
-    private IEnumerator ReloadRoutine()
+    private void CancelReload()
+    {
+        if (_reloadCoroutine != null)
+        {
+            StopCoroutine(_reloadCoroutine);
+            _reloadCoroutine = null;
+        }
+        if (IsReloading)
+        {
+            IsReloading = false;
+            OnReloadComplete?.Invoke(CurrentAmmo, ReserveAmmo);
+        }
+    }
+
+    private IEnumerator MagazineReloadRoutine(WeaponSlotConfig weapon)
     {
         IsReloading = true;
-        OnReloadStart?.Invoke(reloadTime);
+        OnReloadStart?.Invoke(weapon.reloadTime);
 
-        yield return new WaitForSeconds(reloadTime);
+        yield return new WaitForSeconds(weapon.reloadTime);
 
-        int neededAmmo = magazineSize - CurrentAmmo;
+        int neededAmmo = weapon.magazineSize - CurrentAmmo;
         int ammoToLoad = Mathf.Min(neededAmmo, ReserveAmmo);
 
         CurrentAmmo += ammoToLoad;
         ReserveAmmo -= ammoToLoad;
+
+        IsReloading = false;
+        _reloadCoroutine = null;
+
+        OnReloadComplete?.Invoke(CurrentAmmo, ReserveAmmo);
+        OnAmmoChanged?.Invoke(CurrentAmmo, ReserveAmmo);
+    }
+
+    private IEnumerator ShellByShellReloadRoutine(WeaponSlotConfig weapon)
+    {
+        IsReloading = true;
+
+        int shellsToLoad = Mathf.Min(weapon.magazineSize - CurrentAmmo, ReserveAmmo);
+        float totalEstimatedDuration = (shellsToLoad * weapon.reloadTime) + weapon.pumpFinishTime;
+        OnReloadStart?.Invoke(totalEstimatedDuration);
+
+        while (CurrentAmmo < weapon.magazineSize && ReserveAmmo > 0)
+        {
+            OnReloadShell?.Invoke();
+            yield return new WaitForSeconds(weapon.reloadTime);
+
+            CurrentAmmo++;
+            ReserveAmmo--;
+            OnAmmoChanged?.Invoke(CurrentAmmo, ReserveAmmo);
+        }
+
+        OnReloadPump?.Invoke();
+        if (weapon.pumpFinishTime > 0f)
+        {
+            yield return new WaitForSeconds(weapon.pumpFinishTime);
+        }
 
         IsReloading = false;
         _reloadCoroutine = null;

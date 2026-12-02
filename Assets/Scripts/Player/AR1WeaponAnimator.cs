@@ -62,6 +62,9 @@ public class AR1WeaponAnimator : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float zoomBobMultiplier = 0.35f;
     [SerializeField, Range(0.1f, 1f)] private float zoomRecoilMultiplier = 0.6f;
 
+    [Tooltip("Pompalı tüfek kullanırken ekstra geri tepme çarpanı")]
+    [SerializeField] private float shotgunRecoilMultiplier = 1.85f;
+
     // Dahili Durum Değişkenleri
     private Vector3 _currentRecoilPos;
     private Vector3 _targetRecoilPos;
@@ -80,11 +83,15 @@ public class AR1WeaponAnimator : MonoBehaviour
     private Vector3 _zoomPosOffset;
     private Vector3 _zoomRotOffset;
     private bool _hasIsAimingParam;
+    private bool _hasDrawParam;
+    private bool _hasPumpParam;
 
     // Animator Hashleri
     private static readonly int FireHash = Animator.StringToHash("Fire");
     private static readonly int ReloadHash = Animator.StringToHash("Reload");
     private static readonly int ReloadEmptyHash = Animator.StringToHash("ReloadEmpty");
+    private static readonly int DrawHash = Animator.StringToHash("Draw");
+    private static readonly int PumpHash = Animator.StringToHash("Pump");
     private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
     private static readonly int IsRunningHash = Animator.StringToHash("IsRunning");
     private static readonly int IsCrouchingHash = Animator.StringToHash("IsCrouching");
@@ -103,21 +110,34 @@ public class AR1WeaponAnimator : MonoBehaviour
         {
             foreach (AnimatorControllerParameter param in animator.parameters)
             {
-                if (param.nameHash == IsAimingHash)
-                {
-                    _hasIsAimingParam = true;
-                    break;
-                }
+                if (param.nameHash == IsAimingHash) _hasIsAimingParam = true;
+                else if (param.nameHash == DrawHash) _hasDrawParam = true;
+                else if (param.nameHash == PumpHash) _hasPumpParam = true;
             }
         }
     }
 
     private void OnEnable()
     {
+        // Silah açıldığında eski tepme ve ofsetleri sıfırla
+        _currentRecoilPos = Vector3.zero;
+        _targetRecoilPos = Vector3.zero;
+        _currentRecoilRot = Vector3.zero;
+        _targetRecoilRot = Vector3.zero;
+        _zoomPosOffset = Vector3.zero;
+        _zoomRotOffset = Vector3.zero;
+
         if (weaponSystem != null)
         {
             weaponSystem.OnShoot += OnWeaponFired;
             weaponSystem.OnReloadStart += OnWeaponReloadStarted;
+            weaponSystem.OnReloadShell += OnWeaponReloadShell;
+            weaponSystem.OnReloadPump += OnWeaponReloadPump;
+        }
+
+        if (animator != null && _hasDrawParam)
+        {
+            animator.SetTrigger(DrawHash);
         }
     }
 
@@ -127,6 +147,8 @@ public class AR1WeaponAnimator : MonoBehaviour
         {
             weaponSystem.OnShoot -= OnWeaponFired;
             weaponSystem.OnReloadStart -= OnWeaponReloadStarted;
+            weaponSystem.OnReloadShell -= OnWeaponReloadShell;
+            weaponSystem.OnReloadPump -= OnWeaponReloadPump;
         }
     }
 
@@ -154,6 +176,10 @@ public class AR1WeaponAnimator : MonoBehaviour
 
         // 2. Prosedürel fiziksel geri tepme uygula
         float recoilMult = IsZooming ? zoomRecoilMultiplier : 1f;
+        if (weaponSystem != null && weaponSystem.IsShotgun)
+        {
+            recoilMult *= shotgunRecoilMultiplier;
+        }
         _targetRecoilPos += new Vector3(
             Random.Range(-recoilKickPosition.x * 0.5f, recoilKickPosition.x * 0.5f),
             recoilKickPosition.y,
@@ -169,6 +195,9 @@ public class AR1WeaponAnimator : MonoBehaviour
 
     private void OnWeaponReloadStarted(float duration)
     {
+        // Pompalı tüfek tek tek fişek animasyonunu OnWeaponReloadShell üzerinden tetikler
+        if (weaponSystem != null && weaponSystem.IsShotgun) return;
+
         if (animator != null)
         {
             if (weaponSystem != null && weaponSystem.CurrentAmmo <= 0)
@@ -179,6 +208,22 @@ public class AR1WeaponAnimator : MonoBehaviour
             {
                 animator.SetTrigger(ReloadHash);
             }
+        }
+    }
+
+    private void OnWeaponReloadShell()
+    {
+        if (animator != null)
+        {
+            animator.SetTrigger(ReloadHash);
+        }
+    }
+
+    private void OnWeaponReloadPump()
+    {
+        if (animator != null && _hasPumpParam)
+        {
+            animator.SetTrigger(PumpHash);
         }
     }
 
