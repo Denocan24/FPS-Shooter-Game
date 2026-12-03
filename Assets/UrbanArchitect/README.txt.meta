@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: c527fe013e743de45b611739053f24be
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/README.txt
+  uploadId: 1017628

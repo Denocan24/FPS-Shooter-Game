@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 458cf7b02a0fc2b42854378fa516c73f
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Brick_TopTrim_Corner.prefab
+  uploadId: 1017628

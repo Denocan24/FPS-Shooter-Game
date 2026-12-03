@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: a4838ad0e7a09b6449c93eabb72ac0fe
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Materials/MI_Trim_Dark.mat
+  uploadId: 1017628

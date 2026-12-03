@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 08a41497b7f021b4b8575ae3908da053
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Prop_ColumnArch.prefab
+  uploadId: 1017628

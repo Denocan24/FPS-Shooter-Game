@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: aa06c09748eccfa4391ad8d293177cfd
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Decal_ArrowTurnLeft.prefab
+  uploadId: 1017628

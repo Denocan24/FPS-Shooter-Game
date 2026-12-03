@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 94d08b1ef2b13594b990fece79b8e9c9
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/WhiteBrick_Column_Half.prefab
+  uploadId: 1017628

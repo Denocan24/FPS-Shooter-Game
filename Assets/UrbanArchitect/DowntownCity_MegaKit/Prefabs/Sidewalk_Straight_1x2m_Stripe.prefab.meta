@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: fd32353794e4f8348a6afff183466a58
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Sidewalk_Straight_1x2m_Stripe.prefab
+  uploadId: 1017628

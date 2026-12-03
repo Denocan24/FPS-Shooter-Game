@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: 77dc5648f72d3a04c910ca57b3dc1a1a
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/Scripts/BlockNode.cs
+  uploadId: 1017628

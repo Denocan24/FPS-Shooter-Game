@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 079d6b1013d3ce94187e7e53ce9e5aad
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Sidewalk_Corner_Flat_3m_Stripe.prefab
+  uploadId: 1017628

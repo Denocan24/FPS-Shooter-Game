@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 2c3126117d4dafd499355ebbe6fe595e
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Materials/MI_InteriorFloor.mat
+  uploadId: 1017628

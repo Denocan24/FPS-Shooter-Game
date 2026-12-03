@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 18abb50c101d3b94c9495e0f6bdd2022
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Metal_BayWindow_Bottom.prefab
+  uploadId: 1017628

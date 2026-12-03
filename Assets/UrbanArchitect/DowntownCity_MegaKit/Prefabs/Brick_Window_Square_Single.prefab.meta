@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 74b49620704f2b64d85daf3416bee53e
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Brick_Window_Square_Single.prefab
+  uploadId: 1017628

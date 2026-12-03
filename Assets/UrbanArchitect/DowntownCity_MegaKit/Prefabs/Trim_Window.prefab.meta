@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 6a9d0587093ce9647a96f39ca24b8560
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Trim_Window.prefab
+  uploadId: 1017628

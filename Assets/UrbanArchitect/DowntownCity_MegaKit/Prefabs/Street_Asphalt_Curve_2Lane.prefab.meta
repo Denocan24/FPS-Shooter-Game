@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 08b15ca50abe7e740a9eaf04c3e3162f
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Street_Asphalt_Curve_2Lane.prefab
+  uploadId: 1017628

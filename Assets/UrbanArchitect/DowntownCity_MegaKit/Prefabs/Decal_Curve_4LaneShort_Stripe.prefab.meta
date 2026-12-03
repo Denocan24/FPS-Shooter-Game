@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: e97417bed18ee9d40a8e4a98c62d9169
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Decal_Curve_4LaneShort_Stripe.prefab
+  uploadId: 1017628

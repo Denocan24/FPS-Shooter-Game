@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 0963763c2a9fbcd46a7b6a325fca6a4a
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Brick_90Angle_R.prefab
+  uploadId: 1017628

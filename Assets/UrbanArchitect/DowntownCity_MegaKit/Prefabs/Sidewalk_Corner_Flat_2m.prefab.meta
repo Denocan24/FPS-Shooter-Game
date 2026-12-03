@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 61af43821c8c88242a3cd8a60fa2f3ce
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Sidewalk_Corner_Flat_2m.prefab
+  uploadId: 1017628

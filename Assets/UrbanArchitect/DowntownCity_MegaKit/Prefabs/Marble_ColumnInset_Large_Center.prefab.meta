@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 4df04416ae09f9d4680609f26908ff6e
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Marble_ColumnInset_Large_Center.prefab
+  uploadId: 1017628

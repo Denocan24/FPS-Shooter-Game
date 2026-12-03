@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: 02b5ad15ce3528345bd9523186c9ac41
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/Scripts/UACrosswalkRoute.cs
+  uploadId: 1017628

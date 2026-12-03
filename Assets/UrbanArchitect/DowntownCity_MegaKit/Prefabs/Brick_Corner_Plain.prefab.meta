@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: cbf753494ecaa38448dd61d760efe7f6
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Brick_Corner_Plain.prefab
+  uploadId: 1017628

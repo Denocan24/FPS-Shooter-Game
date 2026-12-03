@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: e7eb2569bcc2a2d4a90f37c07a8592bc
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Sidewalk_Inset_3m_L_Stripe.prefab
+  uploadId: 1017628

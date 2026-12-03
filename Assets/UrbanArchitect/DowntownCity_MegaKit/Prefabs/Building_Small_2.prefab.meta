@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: e60b9cadff4f7bc428e8d2836ce0b450
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Building_Small_2.prefab
+  uploadId: 1017628

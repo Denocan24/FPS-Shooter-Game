@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: fd62be609ee832b42bf6fee12df3b0aa
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/Scripts/MeshSubdivider.cs
+  uploadId: 1017628

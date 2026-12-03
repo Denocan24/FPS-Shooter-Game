@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 952ba056b47f7f74595a0fa8b77ba0a3
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Prop_Sign_HW_Side_R.prefab
+  uploadId: 1017628

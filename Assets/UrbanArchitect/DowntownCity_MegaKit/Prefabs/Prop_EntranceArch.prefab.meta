@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 3878d65527611644fb10b23ebf855d73
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Prop_EntranceArch.prefab
+  uploadId: 1017628

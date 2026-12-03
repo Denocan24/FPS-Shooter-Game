@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: afffeac65a40c664099ce4746a850559
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/Scripts/RoadNetworkData.cs
+  uploadId: 1017628

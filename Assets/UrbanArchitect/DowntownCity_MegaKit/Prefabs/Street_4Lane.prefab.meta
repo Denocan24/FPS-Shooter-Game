@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: e44da56b1b0af1047a94f12b40ef01fc
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Street_4Lane.prefab
+  uploadId: 1017628

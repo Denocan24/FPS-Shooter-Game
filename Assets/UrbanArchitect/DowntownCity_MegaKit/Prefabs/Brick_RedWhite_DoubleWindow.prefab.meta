@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: dd92b02a82d7cad43aaf99d039d43344
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Brick_RedWhite_DoubleWindow.prefab
+  uploadId: 1017628

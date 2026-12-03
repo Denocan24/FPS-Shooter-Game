@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: ad4b1449d8a8e2143ba71279f11cc97a
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Cornice_Brick_Center.prefab
+  uploadId: 1017628

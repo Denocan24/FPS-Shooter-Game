@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 89e1ab31c091b23468f2636a919dfd3d
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/DowntownCity_MegaKit/Prefabs/Brick_Inset_Window_Curved.prefab
+  uploadId: 1017628

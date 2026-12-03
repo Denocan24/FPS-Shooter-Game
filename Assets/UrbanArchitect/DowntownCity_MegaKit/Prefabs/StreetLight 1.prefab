@@ -1,0 +1,192 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6449515859815885123
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2493170030926419089}
+  - component: {fileID: 992704476003874078}
+  - component: {fileID: 8286150118039426127}
+  m_Layer: 0
+  m_Name: StreetLight 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2493170030926419089
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6449515859815885123}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 680954796093654979}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &992704476003874078
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6449515859815885123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 705b6be4599531a42936c2b246bd7b9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RickysSoftware.BuildingType
+  size: {x: 0.36428833, y: 6.6427984, z: 2.9252872}
+  sizeIsLocal: 0
+  BuildingHeightOffset: 0
+  BWidth: 0.36428833
+  buildingColliders: []
+  Center: {x: 6.925399, y: 3.3067167, z: -7.3595743}
+  HeightoffsetForBaseMesh: 0
+  buildingBaseMaterial: {fileID: 0}
+  minimumBaseDepth: 0.5
+  widthForDriveway: 0
+  widthForWalkway: 0
+  widthForParkinglot: 0
+  drivewayMaterial: {fileID: 0}
+  walkwayMaterial: {fileID: 0}
+  parkingLotMaterial: {fileID: 0}
+  distanceFromRoad: -1.5
+  ID: 1673074
+  YRotationOffset: 180
+  heightOfRoad: 0
+  gizmosOff: 1
+  isRoadsideObject: 1
+  isSign: 0
+  isSideObject: 1
+  roadsideObjectKind: 2
+  roadsideHeightOffsetApplied: 0
+  fits: 0
+  Fence: {fileID: 0}
+  activeNodeSet: 0
+  useRaycastForPlacement: 1
+  useHeightOfRoadForNodePlane: 1
+  nodePlaneY: 0
+  nodeRadius: 0.35
+  drawNodeLines: 1
+  drivewayNodes: []
+  walkwayNodes: []
+  parkingLotNodes: []
+--- !u!65 &8286150118039426127
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6449515859815885123}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.36428833, y: 6.6427984, z: 2.9252872}
+  m_Center: {x: 6.925399, y: 3.3067167, z: -7.3595743}
+--- !u!1001 &817294498989450111
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2493170030926419089}
+    m_Modifications:
+    - target: {fileID: -6121934390271853857, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+      propertyPath: m_Size.x
+      value: 0.3642578
+      objectReference: {fileID: 0}
+    - target: {fileID: -6121934390271853857, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+      propertyPath: m_Size.y
+      value: 6.642807
+      objectReference: {fileID: 0}
+    - target: {fileID: -6121934390271853857, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+      propertyPath: m_Size.z
+      value: 2.925293
+      objectReference: {fileID: 0}
+    - target: {fileID: -6121934390271853857, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+      propertyPath: m_Center.x
+      value: 566.46814
+      objectReference: {fileID: 0}
+    - target: {fileID: -6121934390271853857, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+      propertyPath: m_Center.y
+      value: 155.11008
+      objectReference: {fileID: 0}
+    - target: {fileID: -6121934390271853857, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+      propertyPath: m_Center.z
+      value: 604.06055
+      objectReference: {fileID: 0}
+    - target: {fileID: 154426147074434236, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 6.9254
+      objectReference: {fileID: 0}
+    - target: {fileID: 154426147074434236, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 154426147074434236, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -8.65214
+      objectReference: {fileID: 0}
+    - target: {fileID: 154426147074434236, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 154426147074434236, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 154426147074434236, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 154426147074434236, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 154426147074434236, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 154426147074434236, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 154426147074434236, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 679886793043557894, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+      propertyPath: m_Name
+      value: StreetLight
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 5977691443041964932, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+--- !u!4 &680954796093654979 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 154426147074434236, guid: ae442d015cae99844b01062a71f42ddb, type: 3}
+  m_PrefabInstance: {fileID: 817294498989450111}
+  m_PrefabAsset: {fileID: 0}

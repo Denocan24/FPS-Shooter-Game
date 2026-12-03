@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: b439d08385932ec4fb80bef28e447c44
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 393744
+  packageName: 'Urban Architect Standard: Procedural City Builder'
+  packageVersion: 1.0.2
+  assetPath: Assets/UrbanArchitect/Scripts/Shaders/SetHeight.shader
+  uploadId: 1017628
