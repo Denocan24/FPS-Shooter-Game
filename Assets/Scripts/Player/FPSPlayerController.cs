@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Profesyonel FPS oyuncu hareket kontrolcüsü.

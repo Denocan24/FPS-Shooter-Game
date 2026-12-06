@@ -34,7 +34,8 @@ namespace RickysSoftware
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 return;
 
-            Scene scene = SceneManager.GetActiveScene();
+            UnityEngine.SceneManagement.Scene scene =
+                UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             if (!scene.IsValid() || scene.path != "Assets/Game.unity")
                 return;
 
