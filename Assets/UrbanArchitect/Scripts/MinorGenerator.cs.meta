@@ -1,9 +1,0 @@
-fileFormatVersion: 2
-guid: eba02ba947170174aa52d6f171dc8567
-AssetOrigin:
-  serializedVersion: 1
-  productId: 393744
-  packageName: 'Urban Architect Standard: Procedural City Builder'
-  packageVersion: 1.0.2
-  assetPath: Assets/UrbanArchitect/Scripts/MinorGenerator.cs
-  uploadId: 1017628
