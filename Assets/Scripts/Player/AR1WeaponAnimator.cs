@@ -65,6 +65,9 @@ public class AR1WeaponAnimator : MonoBehaviour
     [Tooltip("Pompalı tüfek kullanırken ekstra geri tepme çarpanı")]
     [SerializeField] private float shotgunRecoilMultiplier = 1.85f;
 
+    [Tooltip("Tabanca kullanırken geri tepme çarpanı")]
+    [SerializeField] private float pistolRecoilMultiplier = 0.75f;
+
     // Dahili Durum Değişkenleri
     private Vector3 _currentRecoilPos;
     private Vector3 _targetRecoilPos;
@@ -176,9 +179,12 @@ public class AR1WeaponAnimator : MonoBehaviour
 
         // 2. Prosedürel fiziksel geri tepme uygula
         float recoilMult = IsZooming ? zoomRecoilMultiplier : 1f;
-        if (weaponSystem != null && weaponSystem.IsShotgun)
+        if (weaponSystem != null)
         {
-            recoilMult *= shotgunRecoilMultiplier;
+            if (weaponSystem.IsShotgun)
+                recoilMult *= shotgunRecoilMultiplier;
+            else if (weaponSystem.IsPistol)
+                recoilMult *= pistolRecoilMultiplier;
         }
         _targetRecoilPos += new Vector3(
             Random.Range(-recoilKickPosition.x * 0.5f, recoilKickPosition.x * 0.5f),

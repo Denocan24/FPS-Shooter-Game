@@ -54,6 +54,9 @@ public class FPSHUDController : MonoBehaviour
     [Tooltip("Pompalı tüfek seçiliyken crosshair genişlik çarpanı")]
     [SerializeField] private float shotgunCrosshairMultiplier = 1.6f;
 
+    [Tooltip("Tabanca seçiliyken crosshair genişlik çarpanı")]
+    [SerializeField] private float pistolCrosshairMultiplier = 0.8f;
+
     [Tooltip("Atış anında crosshair parlaması")]
     [SerializeField] private Color crosshairNormalColor = new Color(1f, 1f, 1f, 0.85f);
     [SerializeField] private Color crosshairFireColor = new Color(0.2f, 0.85f, 1f, 1f);
@@ -270,13 +273,15 @@ public class FPSHUDController : MonoBehaviour
     private void UpdateCrosshairAnimation()
     {
         float targetBaseDistance = crosshairBaseDistance;
-        if (weaponSystem != null && weaponSystem.IsShotgun)
+        if (weaponSystem != null)
         {
-            targetBaseDistance *= shotgunCrosshairMultiplier;
-        }
-        if (weaponSystem != null && weaponSystem.IsZooming)
-        {
-            targetBaseDistance *= zoomCrosshairMultiplier;
+            if (weaponSystem.IsShotgun)
+                targetBaseDistance *= shotgunCrosshairMultiplier;
+            else if (weaponSystem.IsPistol)
+                targetBaseDistance *= pistolCrosshairMultiplier;
+
+            if (weaponSystem.IsZooming)
+                targetBaseDistance *= zoomCrosshairMultiplier;
         }
 
         // Merkeze doğru yumuşak geri toplanma

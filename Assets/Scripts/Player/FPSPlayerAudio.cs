@@ -44,6 +44,8 @@ public class FPSPlayerAudio : MonoBehaviour
     [SerializeField] private AudioClip shotgunFireClip;
     [SerializeField] private AudioClip shotgunShellLoadClip;
     [SerializeField] private AudioClip shotgunPumpClip;
+    [SerializeField] private AudioClip pistolFireClip;
+    [SerializeField] private AudioClip pistolReloadClip;
     [SerializeField, Range(0f, 1f)] private float gunshotVolume = 0.95f;
     [SerializeField, Range(0f, 1f)] private float reloadVolume = 0.85f;
 
@@ -71,6 +73,8 @@ public class FPSPlayerAudio : MonoBehaviour
         if (shotgunFireClip == null) shotgunFireClip = Resources.Load<AudioClip>("Audio/shotgun_fire");
         if (shotgunShellLoadClip == null) shotgunShellLoadClip = Resources.Load<AudioClip>("Audio/shotgun_shell_load");
         if (shotgunPumpClip == null) shotgunPumpClip = Resources.Load<AudioClip>("Audio/shotgun_pump");
+        if (pistolFireClip == null) pistolFireClip = Resources.Load<AudioClip>("Audio/pistol_fire");
+        if (pistolReloadClip == null) pistolReloadClip = Resources.Load<AudioClip>("Audio/pistol_reload");
         if (hurtClip == null) hurtClip = Resources.Load<AudioClip>("Audio/hurt");
         if (landSoftClip == null) landSoftClip = Resources.Load<AudioClip>("Audio/land_soft");
         if (landHardClip == null) landHardClip = Resources.Load<AudioClip>("Audio/land_hard");
@@ -257,9 +261,14 @@ public class FPSPlayerAudio : MonoBehaviour
     {
         if (weaponSource == null) return;
 
-        AudioClip clip = (weaponSystem != null && weaponSystem.IsShotgun && shotgunFireClip != null)
-            ? shotgunFireClip
-            : gunshotClip;
+        AudioClip clip = gunshotClip;
+        if (weaponSystem != null)
+        {
+            if (weaponSystem.IsShotgun && shotgunFireClip != null)
+                clip = shotgunFireClip;
+            else if (weaponSystem.IsPistol && pistolFireClip != null)
+                clip = pistolFireClip;
+        }
 
         if (clip != null)
         {
@@ -274,10 +283,14 @@ public class FPSPlayerAudio : MonoBehaviour
         // Pompalı tüfek sesleri fişek başına HandleShotgunShellLoad ile çalınır
         if (weaponSystem != null && weaponSystem.IsShotgun) return;
 
-        if (reloadClip != null && weaponSource != null)
+        AudioClip clip = (weaponSystem != null && weaponSystem.IsPistol && pistolReloadClip != null)
+            ? pistolReloadClip
+            : reloadClip;
+
+        if (clip != null && weaponSource != null)
         {
             weaponSource.pitch = 1.0f;
-            weaponSource.PlayOneShot(reloadClip, reloadVolume);
+            weaponSource.PlayOneShot(clip, reloadVolume);
         }
     }
 

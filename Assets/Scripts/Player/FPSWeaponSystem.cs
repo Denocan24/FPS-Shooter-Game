@@ -7,6 +7,7 @@ using System.Collections.Generic;
 /// Çoklu FPS Silah Sistemi:
 /// 1 Tuşu -> AK-47 (Otomatik Tüfek: seri atış, 30'luk şarjör, tekli mermi)
 /// 2 Tuşu -> Pompalı Tüfek (Shotgun: yarı otomatik pompalı, 8 saçmalı yayılım, tek tek fişek doldurma)
+/// 3 Tuşu -> Tabanca (Pistol: yarı otomatik hızlı tetik, 15'lik şarjör, çevik nişan)
 /// Sağ Tık -> Nişan Alma (Zoom / ADS)
 /// </summary>
 public class FPSWeaponSystem : MonoBehaviour
@@ -14,7 +15,8 @@ public class FPSWeaponSystem : MonoBehaviour
     public enum WeaponType
     {
         AutomaticRifle,
-        Shotgun
+        Shotgun,
+        Pistol
     }
 
     [System.Serializable]
@@ -66,7 +68,7 @@ public class FPSWeaponSystem : MonoBehaviour
         public float pumpFinishTime = 0.38f;
     }
 
-    [Header("=== Silah Slotları (1: AK-47, 2: Pompalı) ===")]
+    [Header("=== Silah Slotları (1: AK-47, 2: Pompalı, 3: Tabanca) ===")]
     [SerializeField] private List<WeaponSlotConfig> weapons = new List<WeaponSlotConfig>();
 
     [Tooltip("Silah değiştirme geçiş bekleme süresi (saniye)")]
@@ -97,6 +99,7 @@ public class FPSWeaponSystem : MonoBehaviour
             : null;
 
     public bool IsShotgun => CurrentWeapon != null && CurrentWeapon.weaponType == WeaponType.Shotgun;
+    public bool IsPistol => CurrentWeapon != null && CurrentWeapon.weaponType == WeaponType.Pistol;
 
     public int CurrentAmmo
     {
@@ -237,6 +240,28 @@ public class FPSWeaponSystem : MonoBehaviour
             });
         }
 
+        // Eksik slotlar varsa varsayılan olarak tamamla (örn. 3. slot Tabanca)
+        if (weapons.Count < 3)
+        {
+            weapons.Add(new WeaponSlotConfig
+            {
+                weaponName = "Pistol",
+                weaponType = WeaponType.Pistol,
+                magazineSize = 15,
+                maxReserveAmmo = 75,
+                fireRate = 6.5f,
+                isAutomatic = false,
+                pelletsPerShot = 1,
+                pelletSpreadAngle = 0f,
+                zoomPelletSpreadMultiplier = 0.5f,
+                weaponRange = 110f,
+                crosshairSpreadAmount = 18f,
+                isShellByShellReload = false,
+                reloadTime = 1.67f,
+                pumpFinishTime = 0f
+            });
+        }
+
         // Eksik model referanslarını WeaponHolder altından otomatik bul
         Transform holder = FindWeaponHolder();
         if (holder != null)
@@ -250,6 +275,41 @@ public class FPSWeaponSystem : MonoBehaviour
             {
                 Transform sg = holder.Find("shotgun1");
                 if (sg != null) weapons[1].weaponModelObject = sg.gameObject;
+            }
+            if (weapons.Count > 2 && weapons[2].weaponModelObject == null)
+            {
+                Transform pistol = holder.Find("pistol1");
+                if (pistol != null)
+                {
+                    weapons[2].weaponModelObject = pistol.gameObject;
+                }
+                else
+                {
+                    GameObject prefab = Resources.Load<GameObject>("GLASSOFCOINS - FPS low poly fps/pistol1/pistol1_prefab/pistol1_prefab");
+                    if (prefab != null)
+                    {
+                        GameObject instance = Instantiate(prefab, holder);
+                        instance.name = "pistol1";
+                        instance.transform.localPosition = new Vector3(0.0f, -0.05f, 0.25f);
+                        instance.transform.localRotation = Quaternion.identity;
+                        instance.transform.localScale = Vector3.one;
+
+                        Animator anim = instance.GetComponent<Animator>();
+                        if (anim == null) anim = instance.AddComponent<Animator>();
+                        RuntimeAnimatorController ctrl = Resources.Load<RuntimeAnimatorController>("Animations/Pistol/Pistol_AnimatorController");
+                        if (ctrl != null) anim.runtimeAnimatorController = ctrl;
+                        anim.applyRootMotion = false;
+                        anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+
+                        if (instance.GetComponent<AR1WeaponAnimator>() == null)
+                        {
+                            instance.AddComponent<AR1WeaponAnimator>();
+                        }
+
+                        instance.SetActive(false);
+                        weapons[2].weaponModelObject = instance;
+                    }
+                }
             }
         }
     }
@@ -278,7 +338,7 @@ public class FPSWeaponSystem : MonoBehaviour
 
     private void HandleInput()
     {
-        // 1 ve 2 tuşlarıyla silah değiştirme
+        // 1, 2 ve 3 tuşlarıyla silah değiştirme
         if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1))
         {
             SwitchWeapon(0);
@@ -286,6 +346,10 @@ public class FPSWeaponSystem : MonoBehaviour
         else if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2))
         {
             SwitchWeapon(1);
+        }
+        else if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3))
+        {
+            SwitchWeapon(2);
         }
 
         WeaponSlotConfig activeWeapon = CurrentWeapon;
