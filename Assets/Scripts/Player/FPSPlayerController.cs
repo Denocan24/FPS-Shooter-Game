@@ -114,7 +114,8 @@ public class FPSPlayerController : MonoBehaviour
         _weaponSystem = GetComponent<FPSWeaponSystem>();
         if (healthSystem == null) healthSystem = GetComponent<FPSHealthSystem>();
         if (GetComponent<FPSPlayerAudio>() == null) gameObject.AddComponent<FPSPlayerAudio>();
-        if (FindFirstObjectByType<FPSDeathScreenController>() == null) gameObject.AddComponent<FPSDeathScreenController>();
+        if (FindAnyObjectByType<FPSDeathScreenController>() == null) gameObject.AddComponent<FPSDeathScreenController>();
+        if (FindAnyObjectByType<FPSPauseMenuController>() == null) gameObject.AddComponent<FPSPauseMenuController>();
         _targetHeight = standingHeight;
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -122,6 +123,8 @@ public class FPSPlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale <= 0f) return;
+
         HandleGroundCheck();
         HandleInput();
         HandleCrouch();
