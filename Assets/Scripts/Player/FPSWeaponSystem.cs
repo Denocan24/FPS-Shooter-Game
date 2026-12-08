@@ -91,6 +91,13 @@ public class FPSWeaponSystem : MonoBehaviour
     [Tooltip("Zoom yaparken atışta crosshair genişleme çarpanı")]
     [SerializeField, Range(0.1f, 1f)] private float zoomSpreadMultiplier = 0.5f;
 
+    [Header("=== Otomatik Şarjör Değiştirme ===")]
+    [Tooltip("Tüm silahlarda şarjör 0'a düştüğünde otomatik olarak şarjör yenilensin mi?")]
+    [SerializeField] private bool autoReloadOnEmpty = true;
+
+    [Tooltip("Son atıştan sonra otomatik şarjör değişiminin başlaması için kısa gecikme (saniye)")]
+    [SerializeField] private float autoReloadDelay = 0.22f;
+
     // ---- Public Durum Bilgileri ----
     public int CurrentWeaponIndex { get; private set; }
     public WeaponSlotConfig CurrentWeapon =>
@@ -162,6 +169,7 @@ public class FPSWeaponSystem : MonoBehaviour
     private int[] _ammoReserve;
     private float _nextFireTime;
     private Coroutine _reloadCoroutine;
+    private Coroutine _autoReloadCoroutine;
 
     private void Awake()
     {
@@ -184,6 +192,7 @@ public class FPSWeaponSystem : MonoBehaviour
 
     private void OnDisable()
     {
+        CancelAutoReload();
         SetZoomState(false);
     }
 
@@ -405,7 +414,8 @@ public class FPSWeaponSystem : MonoBehaviour
     {
         if (weapons == null || slotIndex < 0 || slotIndex >= weapons.Count) return;
 
-        // Aktif reload veya zoom varsa temizle
+        // Aktif reload, bekleyen otomatik reload veya zoom varsa temizle
+        CancelAutoReload();
         if (IsReloading)
         {
             CancelReload();
@@ -426,6 +436,12 @@ public class FPSWeaponSystem : MonoBehaviour
 
         OnWeaponSwitched?.Invoke(CurrentWeaponIndex, CurrentWeapon);
         OnAmmoChanged?.Invoke(CurrentAmmo, ReserveAmmo);
+
+        // Geçilen silahın şarjörü boşsa ve yedek mermi varsa otomatik doldur
+        if (!instant && autoReloadOnEmpty && CurrentAmmo <= 0 && ReserveAmmo > 0)
+        {
+            ScheduleAutoReload(switchCooldown);
+        }
     }
 
     private void SetZoomState(bool zooming)
@@ -448,6 +464,14 @@ public class FPSWeaponSystem : MonoBehaviour
         OnAmmoChanged?.Invoke(CurrentAmmo, ReserveAmmo);
 
         PerformHitScan(weapon);
+
+        if (autoReloadOnEmpty && CurrentAmmo <= 0 && ReserveAmmo > 0)
+        {
+            float delay = weapon.weaponType == WeaponType.Shotgun
+                ? Mathf.Max(autoReloadDelay, 0.35f)
+                : autoReloadDelay;
+            ScheduleAutoReload(delay);
+        }
     }
 
     private void PerformHitScan(WeaponSlotConfig weapon)
@@ -509,6 +533,8 @@ public class FPSWeaponSystem : MonoBehaviour
 
     public void StartReload()
     {
+        CancelAutoReload();
+
         WeaponSlotConfig weapon = CurrentWeapon;
         if (weapon == null || IsReloading || CurrentAmmo >= weapon.magazineSize || ReserveAmmo <= 0) return;
 
@@ -527,8 +553,43 @@ public class FPSWeaponSystem : MonoBehaviour
         }
     }
 
+    private void ScheduleAutoReload(float delay)
+    {
+        if (!autoReloadOnEmpty || IsReloading || CurrentAmmo > 0 || ReserveAmmo <= 0)
+            return;
+
+        CancelAutoReload();
+        _autoReloadCoroutine = StartCoroutine(AutoReloadRoutine(delay));
+    }
+
+    private void CancelAutoReload()
+    {
+        if (_autoReloadCoroutine != null)
+        {
+            StopCoroutine(_autoReloadCoroutine);
+            _autoReloadCoroutine = null;
+        }
+    }
+
+    private IEnumerator AutoReloadRoutine(float delay)
+    {
+        if (delay > 0f)
+        {
+            yield return new WaitForSeconds(delay);
+        }
+
+        _autoReloadCoroutine = null;
+
+        if (!IsReloading && CurrentAmmo <= 0 && ReserveAmmo > 0)
+        {
+            StartReload();
+        }
+    }
+
     private void CancelReload()
     {
+        CancelAutoReload();
+
         if (_reloadCoroutine != null)
         {
             StopCoroutine(_reloadCoroutine);
